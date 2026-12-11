@@ -95,24 +95,41 @@ function magnetic_field(W,H,p){
 }
 
 function reaction_diffusion(W,H,p){
-  const f=gp('rd_f'),k=gp('rd_k'),iters=gp('rd_it'),sc=gp('rd_sc')|1;
+  const f=gp('rd_f'),k=gp('rd_k'),iters=gp('rd_it'),sc=gp('rd_sc')||1;
   const cw=Math.ceil(W/sc),ch=Math.ceil(H/sc);
   let A=new Float32Array(cw*ch).fill(1),B=new Float32Array(cw*ch);
   const Da=1.0,Db=0.5;
-  for(let i=0;i<cw*ch;i++)if(rng()<0.02){A[i]=0.5+rng()*0.5;B[i]=0.2+rng()*0.5;}
-  const An=new Float32Array(cw*ch),Bn=new Float32Array(cw*ch);
-  const idx=(x,y)=>((y+ch)%ch)*cw+((x+cw)%cw);
-  for(let it=0;it<iters;it++){
-    for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){
-      const i=idx(x,y);const a=A[i],b=B[i];
-      const la=(A[idx(x-1,y)]+A[idx(x+1,y)]+A[idx(x,y-1)]+A[idx(x,y+1)]-4*a);
-      const lb=(B[idx(x-1,y)]+B[idx(x+1,y)]+B[idx(x,y-1)]+B[idx(x,y+1)]-4*b);
-      const abb=a*b*b;
-      An[i]=Math.max(0,Math.min(1,a+Da*la-abb+f*(1-a)));
-      Bn[i]=Math.max(0,Math.min(1,b+Db*lb+abb-(k+f)*b));
+  /* Single cells diffuse away before they can react, so seed small patches
+     scattered over the whole field. */
+  const nPatch=Math.round(cw*ch/400);
+  for(let s=0;s<nPatch;s++){
+    const sx=ri(0,cw-1),sy=ri(0,ch-1),sr=ri(1,2);
+    for(let dy=-sr;dy<=sr;dy++)for(let dx=-sr;dx<=sr;dx++){
+      const i=((sy+dy+ch)%ch)*cw+(sx+dx+cw)%cw;A[i]=0.5+rng()*0.5;B[i]=0.2+rng()*0.5;
     }
-    A.set(An);B.set(Bn);
-    if(it%15===0)setPr(it/iters*100);
+  }
+  let An=new Float32Array(cw*ch),Bn=new Float32Array(cw*ch);
+  const xm=new Int32Array(cw),xp=new Int32Array(cw);
+  for(let x=0;x<cw;x++){xm[x]=(x-1+cw)%cw;xp[x]=(x+1)%cw;}
+  /* 3x3 Laplacian (centre -1, sides .2, corners .05) is stable at dt=1 with
+     Da=1, Db=.5; a 5-point stencil with a -4 centre overshoots and only makes
+     noise. Patterns take hundreds of steps to form, so each Iteration runs
+     STEPS simulation steps. */
+  const STEPS=5,total=iters*STEPS;
+  for(let it=0;it<total;it++){
+    for(let y=0;y<ch;y++){
+      const r0=y*cw,up=((y-1+ch)%ch)*cw,dn=((y+1)%ch)*cw;
+      for(let x=0;x<cw;x++){
+        const i=r0+x,l=xm[x],r=xp[x],a=A[i],b=B[i];
+        const la=.2*(A[r0+l]+A[r0+r]+A[up+x]+A[dn+x])+.05*(A[up+l]+A[up+r]+A[dn+l]+A[dn+r])-a;
+        const lb=.2*(B[r0+l]+B[r0+r]+B[up+x]+B[dn+x])+.05*(B[up+l]+B[up+r]+B[dn+l]+B[dn+r])-b;
+        const abb=a*b*b,na=a+Da*la-abb+f*(1-a),nb=b+Db*lb+abb-(k+f)*b;
+        An[i]=na<0?0:na>1?1:na;
+        Bn[i]=nb<0?0:nb>1?1:nb;
+      }
+    }
+    let t=A;A=An;An=t;t=B;B=Bn;Bn=t;
+    if(it%50===0)setPr(it/total*100);
   }
   const id2=ctx.createImageData(cw,ch);
   const [r1,g1,b1]=h2r(p.c[0]);const [r2,g2,b2]=h2r(p.c[p.c.length-1]);
