@@ -6,12 +6,13 @@
 <title>NeoLeo</title>
 <link rel="stylesheet" href="css/variables.css">
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/stage.css?v=2">
 <link rel="stylesheet" href="css/toolbar.css">
 <link rel="stylesheet" href="css/panel.css?v=4">
 <link rel="stylesheet" href="css/fx-panel.css">
 <link rel="stylesheet" href="css/upload.css">
 <link rel="stylesheet" href="css/prompt.css?v=2">
+<link rel="stylesheet" href="css/examples.css?v=1">
 <link rel="stylesheet" href="css/palette.css">
 <link rel="stylesheet" href="css/save-state.css">
 <link rel="stylesheet" href="css/resolution.css">
@@ -68,14 +69,15 @@
 </script>
 
 <div id="stage">
-    <div id="fs-bar" style="position:absolute;top:0;left:0;right:0;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;z-index:20;pointer-events:none;">
-      <div style="display:flex;gap:6px;pointer-events:all;">
+    <div id="fs-bar" style="position:absolute;top:0;left:0;right:0;min-height:30px;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:1px 6px 0;z-index:20;pointer-events:none;">
+      <div id="fs-bar-btns" style="display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0;pointer-events:all;">
         <button id="undo-persist" title="Undo (Ctrl+Z / Cmd+Z)" onclick="globalUndo()" style="background:#c0292a;border:1px solid #e04040;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 14px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;opacity:0.4;transition:opacity .15s,background .15s;" disabled>UNDO</button>
         <button id="redo-persist" title="Redo (Ctrl+Y / Cmd+Shift+Z)" onclick="globalRedo()" style="background:#1a8a2a;border:1px solid #30b040;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 14px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;opacity:0.4;transition:opacity .15s,background .15s;" disabled>REDO</button>
         <button id="rstcvbtn" title="Reset canvas to blank" style="background:#4262ff;border:1px solid #5a7aff;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 14px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s;">RESET</button>
         <button id="savecvbtn" title="Save canvas as PNG" onclick="window._saveCanvas&&window._saveCanvas()" style="background:#1a8a2a;border:1px solid #30b040;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 14px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s;">SAVE</button>
         <button id="gallery-add-btn" title="Add current canvas to My Gallery" style="background:#8a4dc0;border:1px solid #a86ee0;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 12px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s;">+ GALLERY</button>
         <button id="gallery-btn" title="Open My Gallery" style="background:#5a2e8a;border:1px solid #8a4dc0;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 12px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s;">&#128444; MY GALLERY</button>
+        <button id="examples-btn" title="Browse example artworks made with NeoLeo" style="background:#0e6f76;border:1px solid #28E0D1;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 12px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s;">&#10022; EXAMPLES</button>
       </div>
       <button id="fs-btn" title="Toggle fullscreen canvas" onclick="window._toggleFS&&window._toggleFS()" style="pointer-events:all;background:rgba(10,12,20,0.7);border:1px solid rgba(255,255,255,0.3);color:#97c3b0;font-family:inherit;font-size:9px;padding:2px 8px;cursor:pointer;letter-spacing:.1em;border-radius:2px;transition:all .15s;">&#9974; FULLSCREEN</button>
     </div>
@@ -1558,6 +1560,6 @@
   #gallery-btn:hover{background:#6e40a0 !important;}
 </style>
 
-<script src="js/main.js?v=12"></script>
+<script src="js/main.js?v=13"></script>
 </body>
 </html>

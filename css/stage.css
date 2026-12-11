@@ -12,3 +12,7 @@
 #wm small{font-size:10px;letter-spacing:.22em;color:var(--dim);margin-top:3px;text-transform:uppercase;display:block;}
 #bar{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);z-index:5;font-size:11px;color:var(--dim);pointer-events:none;letter-spacing:.05em;white-space:nowrap;text-align:center;}
 #bar span{color:var(--txt);}
+
+/* Top-bar buttons keep one-line labels; when the stage is narrow
+   (iPad portrait with the side panel open) they wrap to a second row. */
+#fs-bar button{white-space:nowrap;flex-shrink:0;}

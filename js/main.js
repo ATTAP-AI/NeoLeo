@@ -105,6 +105,7 @@
 
     // ── Gallery (depends on export + core canvas) ──
     'js/gallery/gallery.js',
+    'js/ui/examples.js',
 
     // ── Engine init (depends on drawing, layers, experimental — wires engine buttons + palette + resetToBlank) ──
     'js/engines/engine-init.js',
