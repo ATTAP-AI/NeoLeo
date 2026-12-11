@@ -74,8 +74,71 @@
      desc:'Sine bands bent by layered turbulence, the classic recipe for procedural stone, rendered in umber and ochre.',
      spec:{engine:'marble_wood', palette:'earth', bg:'#100c08', w:1200, h:1200, seed:1519,
        params:{mw_t:'marble', mw_sc:5, mw_tw:12, mw_r:1},
-       atmosphere:{on:true, vig:{str:35, soft:60, col:'#000000'}}}}
+       atmosphere:{on:true, vig:{str:35, soft:60, col:'#000000'}}}},
+
+    /* ── Made with the Experimental Tools panel. spec.tool names the
+       tool, spec.mode its system/shape (list label or index), and
+       spec.sliders the exact control values. ── */
+    {id:'11-klein-bottle', title:'Klein Bottle', engineName:'Topological 3D · Klein Bottle', paletteName:'Aurora',
+     desc:'A closed surface with no inside and no outside, rendered as a 160 × 160 mesh with iridescent shading and a light wireframe.',
+     spec:{tool:'topo', mode:3, palette:'aurora', bg:'#010a0e', w:1200, h:1200, seed:2001,
+       sliders:{'topo-resolution':160, 'topo-zoom':55, 'topo-rotation':35, 'topo-wireframe':35, 'topo-deform':0, 'topo-lighting':85, 'topo-twist':0, 'topo-tube':40}}},
+    {id:'12-copper-knot', title:'Copper Knot', engineName:'3D · Torus Knot', paletteName:'Earth Strata',
+     desc:'A tube wound through itself around a hidden ring, lit as a solid with strong specular highlights. Its streaked metal surface is the Scales texture from the Textures tool, wrapped onto the 3D mesh.',
+     spec:{tool:'td', mode:8, palette:'earth', bg:'#100c08', w:1200, h:1200, seed:2009,
+       /* 3D samples the last texture the Textures tool generated */
+       texture:{mode:7, palette:'rust', bg:'#0c0806', seed:2008, noise:2008, params:[0.5, 0.5, 0.5, 0.6, 0.5]},
+       sliders:{'td-resolution':300, 'td-zoom':55, 'td-rotx':20, 'td-roty':15, 'td-rotz':0, 'td-light':25, 'td-specular':75, 'td-wireframe':0, 'td-ambient':30}}},
+    {id:'13-botanical-study', title:'Botanical Study', engineName:'Leo Toolset · Botanical Study', paletteName:'Ink & Paper',
+     desc:'A notebook page: a flowering stem over a construction circle and grid, with tremulous ink, sanguine chalk, foxing and burnt edges. The signature is turned off. Foxing and chalk marks fall differently on every render.',
+     spec:{tool:'leo', mode:'Botanical Study', palette:'ink', bg:'#f4efe4', w:900, h:1200, seed:2015,
+       sliders:{'leo-p1':50, 'leo-p2':60, 'leo-p3':50, 'leo-p4':40, 'leo-p5':6, 'leo-p6':50, 'leo-p7':60, 'leo-p8':110, 'leo-p9':100, 'leo-p10':78, 'leo-p11':90, 'leo-p12':14, 'leo-p13':0}}},
+    {id:'14-shockwave', title:'Shockwave', engineName:'Motion · Shockwave', paletteName:'Ember',
+     desc:'Ten rings expand from a single impact, bent by turbulence as they travel outward.',
+     spec:{tool:'motn', mode:'Shockwave', palette:'ember', bg:'#080403', w:1200, h:1200, seed:2014,
+       sliders:{'motn-p1':10, 'motn-p2':70, 'motn-p3':40, 'motn-p4':50, 'motn-p5':50}}},
+    {id:'15-rust-scales', title:'Rust Scales', engineName:'Textures · Scales', paletteName:'Rust & Salt',
+     desc:'One of sixteen procedural textures: overlapping scales built from noise and repetition, in rust and salt tones.',
+     spec:{tool:'tex', mode:7, palette:'rust', bg:'#0c0806', w:1200, h:1200, seed:2008, noise:2008,
+       sliders:{'tex-p1':50, 'tex-p2':50, 'tex-p3':50, 'tex-p4':60, 'tex-p5':50}}},
+    {id:'16-radiolaria', title:'Radiolaria', engineName:'Organic Forms · Radiolaria', paletteName:'Deep Ocean',
+     desc:'The glass-shelled plankton Ernst Haeckel drew, rebuilt from parameters: eightfold symmetry, five shell layers and twenty-four spines.',
+     spec:{tool:'orgf', mode:'Radiolaria', palette:'ocean', bg:'#010810', w:1200, h:1200, seed:2005,
+       sliders:{'orgf-p1':8, 'orgf-p2':24, 'orgf-p3':5, 'orgf-p4':70, 'orgf-p5':70}}},
+    {id:'17-crystal-silence', title:'Crystal Silence', engineName:'Probability Painting · Crystal Silence', paletteName:'Void',
+     desc:'Six generated paths, each redrawn several times by the stochastic brush. Fracture and scatter turn every stroke into a cluster of crystalline shards.',
+     spec:{tool:'pp', mode:'Crystal Silence', palette:'void', bg:'#000000', w:1200, h:1200, seed:6001}},
+    {id:'18-neon-twilight', title:'Neon Twilight', engineName:'Chromatic Physics · Light Scattering', paletteName:'Neon Circuit',
+     desc:'A sky from the Light Scattering model with the sun low on the horizon, mapped onto the Neon Circuit palette as bands of magenta, indigo, teal and rose.',
+     spec:{tool:'chrp', mode:'Light Scattering', palette:'neon', bg:'#000000', w:1400, h:788, seed:5002,
+       sliders:{'chrp-p1':15, 'chrp-p2':60, 'chrp-p3':30, 'chrp-p4':50, 'chrp-p5':80}}},
+    {id:'19-colour-of-almost', title:'The Colour of Almost', engineName:'Memory Architecture · The Colour of Almost', paletteName:'Anime',
+     desc:'Memory Architecture builds images from emotional dimensions rather than objects. This one becomes soft points of light drifting in a rose haze.',
+     spec:{tool:'mbd', mode:'The Colour of Almost', palette:'anime', bg:'#1a0a14', w:1200, h:1200, seed:5006,
+       sliders:{'mbd-warm':70, 'mbd-weight':75, 'mbd-time':60, 'mbd-dis':50, 'mbd-tex':80, 'mbd-space':60, 'mbd-res':90}}},
+    {id:'20-murrays-forest', title:'Murray’s Forest', engineName:'Morphogenesis · Vascular Branching', paletteName:'Botanic',
+     desc:'Three trees grown under Murray’s law, where a parent branch’s radius cubed equals the sum of its children’s: the rule shared by trees, lungs and river deltas.',
+     spec:{tool:'morph', mode:'Vascular Branching', palette:'botanic', bg:'#060d06', w:1400, h:788, seed:5007,
+       sliders:{'morph-p1':30, 'morph-p2':6, 'morph-p3':72, 'morph-p4':30, 'morph-p5':3}}}
   ];
+
+  /* How Recreate drives each Experimental Tool: `list` is the row list
+     clicked to pick the mode, `selectFn` the API call used instead,
+     `status` the line that reads "Generating…" until an async render
+     finishes, `events` marks tools whose sliders only take effect via
+     input events, and `clickRenders` tools that render on selection. */
+  var EXP_TOOLS = {
+    topo:  {label:'Topological 3D',      api:'_TOPO',  selectFn:'selectShape'},
+    td:    {label:'3D',                  api:'_TD',    selectFn:'selectShape'},
+    tex:   {label:'Textures',            api:'_TEX',   selectFn:'selectTexture'},
+    leo:   {label:'Leo Toolset',         api:'_LEO',   list:'leo-sys-list'},
+    motn:  {label:'Motion',              api:'_MOTN',  list:'motn-sys-list', status:'motn-status'},
+    orgf:  {label:'Organic Forms',       api:'_ORGF',  list:'orgf-sys-list', status:'orgf-status'},
+    chrp:  {label:'Chromatic Physics',   api:'_CHRP',  list:'chrp-sys-list', status:'chrp-status'},
+    morph: {label:'Morphogenesis',       api:'_MORPH', list:'morph-sys-list', status:'morph-status'},
+    mbd:   {label:'Memory Architecture', api:'_MBD',   list:'mbd-arch-list', events:true},
+    pp:    {label:'Probability Painting',               list:'pp-expr-list',  clickRenders:true}
+  };
 
   var overlay, modal, grid, lb, lbImg, lbTitle, lbMeta, lbDesc, lbCount, lbDl;
   var current = -1, built = false, touchX = null;
@@ -85,6 +148,8 @@
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
+
+  function groupOf(ex){ return ex.spec.tool ? 'Experimental Tools' : 'Engines'; }
 
   function metaLine(ex){
     var s = ex.spec;
@@ -108,15 +173,28 @@
       '<div class="ex-header">' +
         '<div class="ex-heading">' +
           '<div class="ex-title">&#10022; Examples</div>' +
-          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo. Open any piece to see how it was made, or rebuild it live.</div>' +
+          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines and its Experimental Tools. Open any piece to see how it was made, or rebuild it live.</div>' +
         '</div>' +
         '<button class="ex-close" id="examples-close" aria-label="Close examples">&#10005;</button>' +
       '</div>' +
-      '<div class="ex-body"><div class="ex-grid" id="examples-grid"></div></div>';
+      '<div class="ex-body" id="examples-body"></div>';
     document.body.appendChild(modal);
-    grid = modal.querySelector('#examples-grid');
+    var body = modal.querySelector('#examples-body');
+    var grids = {};
+    ['Engines', 'Experimental Tools'].forEach(function(name){
+      var count = EXAMPLES.filter(function(ex){ return groupOf(ex) === name; }).length;
+      if(!count) return;
+      var h = document.createElement('div');
+      h.className = 'ex-group';
+      h.textContent = name + ' · ' + count;
+      body.appendChild(h);
+      grids[name] = document.createElement('div');
+      grids[name].className = 'ex-grid';
+      body.appendChild(grids[name]);
+    });
 
     EXAMPLES.forEach(function(ex, i){
+      grid = grids[groupOf(ex)];
       var card = document.createElement('button');
       card.className = 'ex-card';
       card.type = 'button';
@@ -230,16 +308,106 @@
     return out;
   }
 
-  /* Rebuild an example in the Image Creation Window from its stored
-     settings. The bg-change re-render is suppressed while settings are
-     applied, then a single generate() renders with the stored seed. */
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  /* Recreations paint over the whole canvas, so the drawing layer is
+     cleared too; the undo snapshot taken first keeps it recoverable. */
+  function clearDrawingLayer(){
+    var lc = typeof window._getActiveLayerCtx === 'function' ? window._getActiveLayerCtx() : null;
+    if(!lc) return;
+    lc.clearRect(0, 0, lc.canvas.width, lc.canvas.height);
+    if(typeof window._layersCompositeFn === 'function') window._layersCompositeFn();
+  }
+
   function recreate(ex){
+    if(ex.spec.tool) recreateExperimental(ex);
+    else recreateEngine(ex);
+  }
+
+  /* Experimental Tools draw on the drawing layer over a plain background.
+     Selecting a mode re-renders, so that render must finish before the
+     stored sliders are applied and the final seeded render runs. */
+  async function waitStatus(id){
+    if(!id){ await sleep(60); return; }
+    var el = document.getElementById(id), t0 = Date.now();
+    await sleep(40);
+    while(el && /^Generating/.test(el.textContent) && Date.now() - t0 < 20000) await sleep(80);
+  }
+
+  async function recreateExperimental(ex){
+    var s = ex.spec, T = EXP_TOOLS[s.tool];
+    var ready = T && typeof window._aiApply === 'function' && typeof window._seed === 'function' &&
+                (!T.api || window[T.api]) && (!T.list || document.getElementById(T.list));
+    if(!ready){
+      if(window.setI) window.setI('Recreate unavailable — the ' + (T ? T.label : s.tool) + ' tool did not load');
+      return;
+    }
+    close();
+    if(typeof window.genUndoPush === 'function') window.genUndoPush();
+    window._showcaseBatchRunning = true;
+    try{
+      if(typeof window._setCanvasSize === 'function') window._setCanvasSize(s.w, s.h);
+      if(s.texture && window._TEX && typeof window._TEX.renderDirect === 'function'){
+        /* Regenerate the texture off-screen so the Textures tool's cache
+           holds what this piece was wrapped in. */
+        window._aiApply({palette: s.texture.palette, canvas: {bg: s.texture.bg}});
+        var off = document.createElement('canvas');
+        off.width = s.w; off.height = s.h;
+        if(s.texture.noise != null && window._TEX.seedNoise) window._TEX.seedNoise(s.texture.noise);
+        window._seed(s.texture.seed);
+        window._TEX.renderDirect(off.getContext('2d'), s.w, s.h, s.texture.mode, s.texture.params);
+      }
+      window._aiApply({
+        palette: s.palette,
+        canvas: {bg: s.bg},
+        lighting: merge(NEUTRAL_LIGHT, s.lighting),
+        atmosphere: merge(NEUTRAL_ATMO, s.atmosphere)
+      });
+      clearDrawingLayer();
+      if(s.noise != null && window._TEX && window._TEX.seedNoise) window._TEX.seedNoise(s.noise);
+      if(T.selectFn){
+        window[T.api][T.selectFn](s.mode);
+      } else {
+        var rows = Array.prototype.slice.call(document.getElementById(T.list).children);
+        var row = rows.filter(function(r){ return r.textContent.indexOf(s.mode) !== -1; })[0];
+        if(!row) throw new Error('mode "' + s.mode + '" not found');
+        row.click();
+      }
+      await waitStatus(T.status);
+      Object.keys(s.sliders || {}).forEach(function(id){
+        var el = document.getElementById(id);
+        if(!el) return;
+        el.value = s.sliders[id];
+        if(T.events) el.dispatchEvent(new Event('input', {bubbles:true}));
+      });
+      if(T.events) await sleep(400);
+      if(!T.clickRenders){
+        clearDrawingLayer();
+        window._seed(s.seed);
+        window[T.api].render();
+        await waitStatus(T.status);
+      }
+      if(window.setI) window.setI('Recreated example: ' + ex.title + ' — adjust it under Experimental Tools › ' + T.label +
+        (s.tool === 'pp' ? ' (Probability Painting stays active for your brush)' : ''));
+    } catch(err){
+      if(window.setI) window.setI('Recreate failed: ' + err.message);
+    } finally {
+      window._showcaseBatchRunning = false;
+    }
+  }
+
+  /* Rebuild an engine example from its stored settings. The bg-change
+     re-render is suppressed while settings are applied, then a single
+     generate() renders with the stored seed. */
+  function recreateEngine(ex){
     var s = ex.spec;
     if(typeof window._aiApply !== 'function' || typeof window.generate !== 'function'){
       if(window.setI) window.setI('Recreate unavailable — the AI command module did not load');
       return;
     }
     close();
+    if(typeof window.genUndoPush === 'function') window.genUndoPush();
+    clearDrawingLayer();
     window._showcaseBatchRunning = true;
     try{
       if(typeof window._setCanvasSize === 'function') window._setCanvasSize(s.w, s.h);

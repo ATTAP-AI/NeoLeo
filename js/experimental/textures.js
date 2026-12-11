@@ -25,10 +25,12 @@ var PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,sqrt=Math.sqrt,abs=Math.abs,fl
 
 /* ── Simplex-style noise (compact 2D + 3D) ── */
 var _perm=new Uint8Array(512);
-(function(){var p=[];for(var i=0;i<256;i++)p[i]=i;
-  for(var i=255;i>0;i--){var j=floor(Math.random()*(i+1));var t=p[i];p[i]=p[j];p[j]=t;}
+function buildPerm(rand){var p=[];for(var i=0;i<256;i++)p[i]=i;
+  for(var i=255;i>0;i--){var j=floor(rand()*(i+1));var t=p[i];p[i]=p[j];p[j]=t;}
   for(var i=0;i<512;i++)_perm[i]=p[i&255];
-})();
+}
+/* A fresh noise field each session unless seedNoise() pins one. */
+buildPerm(Math.random);
 
 function fade(t){return t*t*t*(t*(t*6-15)+10);}
 function grad2(hash,x,y){var h=hash&3;return(h===0?x+y:h===1?-x+y:h===2?x-y:-x-y);}
@@ -677,6 +679,12 @@ window._TEX={
   getActive:function(){return S.lastTex;},
   getMapping:function(){return S.mapping;},
   setMapping:function(m){S.mapping=m;},
+  /* Rebuild the noise field from a seed so a texture can be reproduced
+     exactly (used by the Examples gallery's Recreate). */
+  seedNoise:function(n){
+    var s=(n>>>0)||1;
+    buildPerm(function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;});
+  },
   renderDirect:function(tctx,W,H,texIdx,params){
     var prev=S.texIdx;S.texIdx=texIdx;
     if(params){

@@ -50,3 +50,5 @@
   #examples-lightbox{padding:64px 12px 16px;}
   #examples-lightbox .ex-lb-nav{top:auto;bottom:16px;transform:none;}
 }
+#examples-modal .ex-group{font-size:13px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#28E0D1;margin:4px 0 12px;padding-bottom:8px;border-bottom:1px solid #24414a;}
+#examples-modal .ex-grid + .ex-group{margin-top:20px;}
