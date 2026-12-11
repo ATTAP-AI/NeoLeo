@@ -98,7 +98,7 @@ function space_colonization(W,H,p){
 }
 
 function reaction_diffusion_b(W,H,p){
-  const preset=gp('rb_pr'),iters=gp('rb_it'),sc=gp('rb_sc')|1;
+  const preset=gp('rb_pr'),iters=gp('rb_it'),sc=gp('rb_sc')||1;
   const PRESETS={
     coral:   {f:.0545,k:.062},
     fingerprint:{f:.055,k:.0625},
@@ -114,7 +114,9 @@ function reaction_diffusion_b(W,H,p){
   let A=new Float32Array(cw*ch).fill(1),B=new Float32Array(cw*ch);
   const Da=1.0,Db=0.5;
   /* Seed with irregular organic blobs rather than random points */
-  const nSeeds=Math.floor(rng()*8+4);
+  /* Patterns spread only a few dozen cells in the iteration budget, so scatter
+     enough blobs (about one per 1500 cells) for them to meet across the field. */
+  const nSeeds=Math.max(4,Math.round(cw*ch/1500*(0.8+rng()*0.4)));
   for(let s=0;s<nSeeds;s++){
     const sx=ri(2,cw-3),sy=ri(2,ch-3),sr=ri(2,8);
     for(let dy=-sr;dy<=sr;dy++)for(let dx=-sr;dx<=sr;dx++){
@@ -122,15 +124,23 @@ function reaction_diffusion_b(W,H,p){
     }
   }
   const An=new Float32Array(cw*ch),Bn=new Float32Array(cw*ch);
-  const idx=(x,y)=>((y+ch)%ch)*cw+((x+cw)%cw);
+  /* Wrapped neighbour offsets, precomputed per column and row */
+  const xm=new Int32Array(cw),xp=new Int32Array(cw);
+  for(let x=0;x<cw;x++){xm[x]=(x-1+cw)%cw;xp[x]=(x+1)%cw;}
+  /* 3x3 Laplacian (centre -1, sides .2, corners .05): stable at dt=1 with
+     Da=1, Db=.5 -- the scale the f/k presets above are tuned for. A 5-point
+     stencil with a -4 centre overshoots at these rates and never forms patterns. */
   for(let it=0;it<iters;it++){
-    for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){
-      const i=idx(x,y),a=A[i],b=B[i];
-      const la=(A[idx(x-1,y)]+A[idx(x+1,y)]+A[idx(x,y-1)]+A[idx(x,y+1)]-4*a);
-      const lb=(B[idx(x-1,y)]+B[idx(x+1,y)]+B[idx(x,y-1)]+B[idx(x,y+1)]-4*b);
-      const abb=a*b*b;
-      An[i]=Math.max(0,Math.min(1,a+Da*la-abb+f*(1-a)));
-      Bn[i]=Math.max(0,Math.min(1,b+Db*lb+abb-(k+f)*b));
+    for(let y=0;y<ch;y++){
+      const r0=y*cw,up=((y-1+ch)%ch)*cw,dn=((y+1)%ch)*cw;
+      for(let x=0;x<cw;x++){
+        const i=r0+x,l=xm[x],r=xp[x],a=A[i],b=B[i];
+        const la=.2*(A[r0+l]+A[r0+r]+A[up+x]+A[dn+x])+.05*(A[up+l]+A[up+r]+A[dn+l]+A[dn+r])-a;
+        const lb=.2*(B[r0+l]+B[r0+r]+B[up+x]+B[dn+x])+.05*(B[up+l]+B[up+r]+B[dn+l]+B[dn+r])-b;
+        const abb=a*b*b;
+        An[i]=Math.max(0,Math.min(1,a+Da*la-abb+f*(1-a)));
+        Bn[i]=Math.max(0,Math.min(1,b+Db*lb+abb-(k+f)*b));
+      }
     }
     A.set(An);B.set(Bn);
     if(it%20===0)setPr(it/iters*100);

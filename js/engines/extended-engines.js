@@ -160,7 +160,7 @@ function voronoi(W,H,p){
   for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
     let best=Infinity,bi=0;
     sites.forEach((s,i)=>{const d=(x-s.x)**2+(y-s.y)**2;if(d<best){best=d;bi=i;}});
-    const [r,g,b]=h2r(pcol(p,sites[bi].c,1).match(/\d+/g).map(Number));
+    const [r,g,b]=pcol(p,sites[bi].c,1).match(/\d+/g).map(Number);
     for(let dy=0;dy<step&&y+dy<H;dy++)for(let dx=0;dx<step&&x+dx<W;dx++){
       const pi=((y+dy)*W+(x+dx))*4;img.data[pi]=r;img.data[pi+1]=g;img.data[pi+2]=b;img.data[pi+3]=255;
     }
@@ -168,6 +168,24 @@ function voronoi(W,H,p){
   if(style==='fill'||style==='both')ctx.putImageData(img,0,0);
   if(style==='outline'||style==='both'){
     ctx.strokeStyle=p.c[0];ctx.lineWidth=ew;
+    if(ew>0)sites.forEach(s=>{
+      /* Cell = canvas rect clipped by the half-plane nearer s than each other site */
+      let poly=[[0,0],[W,0],[W,H],[0,H]];
+      for(const o of sites){
+        if(o===s||!poly.length)continue;
+        const nx=o.x-s.x,ny=o.y-s.y,c=(o.x*o.x+o.y*o.y-s.x*s.x-s.y*s.y)/2;
+        const inside=q=>q[0]*nx+q[1]*ny<=c,next=[];
+        for(let k=0;k<poly.length;k++){
+          const a=poly[k],b=poly[(k+1)%poly.length],ia=inside(a),ib=inside(b);
+          if(ia)next.push(a);
+          if(ia!==ib){const da=a[0]*nx+a[1]*ny-c,db=b[0]*nx+b[1]*ny-c,t=da/(da-db);next.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}
+        }
+        poly=next;
+      }
+      if(poly.length<3)return;
+      if(style==='outline')ctx.strokeStyle=pcol(p,s.c,0.9);
+      ctx.beginPath();ctx.moveTo(poly[0][0],poly[0][1]);for(let k=1;k<poly.length;k++)ctx.lineTo(poly[k][0],poly[k][1]);ctx.closePath();ctx.stroke();
+    });
     sites.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,3,0,Math.PI*2);ctx.fillStyle=p.bg;ctx.fill();});
   }
   if(style==='dots')sites.forEach((s,i)=>{ctx.fillStyle=pcol(p,s.c,1);ctx.beginPath();ctx.arc(s.x,s.y,5,0,Math.PI*2);ctx.fill();});
@@ -322,8 +340,26 @@ function lsystem(W,H,p){
   const sys=systems[type]||systems.plant;
   let str=sys.axiom;
   for(let i=0;i<iters;i++){let ns='';for(const c of str)ns+=(sys.rules[c]||c);str=ns;if(str.length>120000)break;}
-  const len=sys.len*(0.8**iters)*Math.min(W,H)/60;
+  let len=sys.len*(0.8**iters)*Math.min(W,H)/60;
   let x=W/2,y=H*.9,dir=-Math.PI/2,stack=[];
+  /* The curve roughly doubles in size per iteration while len only shrinks by
+     0.8, so deeper systems run off the canvas. Trace the bounds first and, if
+     the drawing would leave the canvas, shrink and re-centre it to fit. */
+  {
+    let tx=0,ty=0,td=dir,ts=[],x0=0,x1=0,y0=0,y1=0,n=0;
+    for(const c of str){
+      if(n++>80000)break;
+      if(c==='F'||c==='A'||c==='B'){tx+=Math.cos(td);ty+=Math.sin(td);if(tx<x0)x0=tx;if(tx>x1)x1=tx;if(ty<y0)y0=ty;if(ty>y1)y1=ty;}
+      else if(c==='+')td+=sys.da;else if(c==='-')td-=sys.da;
+      else if(c==='[')ts.push([tx,ty,td]);
+      else if(c===']'&&ts.length)[tx,ty,td]=ts.pop();
+    }
+    const m=Math.min(W,H)*0.05;
+    if(x+x0*len<m||x+x1*len>W-m||y+y0*len<m||y+y1*len>H-m){
+      len*=Math.min(1,(W-2*m)/((x1-x0)*len||1),(H-2*m)/((y1-y0)*len||1));
+      x=W/2-(x0+x1)/2*len;y=H/2-(y0+y1)/2*len;
+    }
+  }
   ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
   ctx.strokeStyle=pcol(p,0.6,0.85);ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(x,y);
   let ci=0;
@@ -497,21 +533,36 @@ function cave_map(W,H,p){
 function crystal_growth(W,H,p){
   const np=gp('cg_p'),ns=gp('cg_s'),stick=gp('cg_st'),ws=gp('cg_w');
   ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
+  /* grid holds 1 + the index of the seed whose cluster a cell belongs to */
   const grid=new Uint8Array(W*H);
-  const frozen=[];
-  const seeds=Array.from({length:ns},()=>({x:Math.floor(rr(W*.2,W*.8)),y:Math.floor(rr(H*.2,H*.8))}));
-  seeds.forEach(s=>{const i=s.y*W+s.x;grid[i]=1;frozen.push(i);});
+  const seeds=Array.from({length:ns},()=>({x:Math.floor(rr(W*.2,W*.8)),y:Math.floor(rr(H*.2,H*.8)),r:2}));
+  seeds.forEach((s,k)=>{grid[s.y*W+s.x]=k+1;});
   seeds.forEach(s=>{ctx.fillStyle=pcol(p,0.9,1);ctx.fillRect(s.x,s.y,2,2);});
-  let added=0;
-  for(let i=0;i<np&&frozen.length<W*H*0.4;i++){
-    let x=ri(0,W-1),y=ri(0,H-1);
-    for(let s=0;s<2000;s++){
-      x=Math.max(0,Math.min(W-1,x+(ri(0,2)-1)*ws));
-      y=Math.max(0,Math.min(H-1,y+(ri(0,2)-1)*ws));
-      let stuck=false;
-      const neighbors=[[1,0],[-1,0],[0,1],[0,-1]];
-      for(const[dx,dy]of neighbors){const nx2=x+dx,ny=y+dy;if(nx2>=0&&nx2<W&&ny>=0&&ny<H&&grid[ny*W+nx2]){if(rng()<stick)stuck=true;break;}}
-      if(stuck){grid[y*W+x]=1;frozen.push(y*W+x);const t=added/(np*0.6);ctx.fillStyle=pcol(p,Math.min(1,t),0.9);ctx.fillRect(x,y,1,1);added++;break;}
+  /* Walkers launch on a ring just outside their cluster and are relaunched
+     once they stray far from it, so each one has a fair chance to reach it. */
+  const NB=[[1,0],[-1,0],[0,1],[0,-1]];
+  let added=0,steps=0;
+  const stepCap=np*6000;
+  for(let i=0;i<np&&added<W*H*0.4&&steps<stepCap;i++){
+    let stuck=false;
+    for(let launch=0;launch<200&&!stuck&&steps<stepCap;launch++){
+      const s=seeds[ri(0,ns-1)],a=rng()*Math.PI*2,lr=s.r+5+ws,kr=s.r*2+40+ws*4;
+      let x=Math.round(s.x+Math.cos(a)*lr),y=Math.round(s.y+Math.sin(a)*lr);
+      if(x<0||x>=W||y<0||y>=H||grid[y*W+x])continue;
+      for(let st=0;st<20000;st++){
+        steps++;
+        const nx=x+(ri(0,2)-1)*ws,ny=y+(ri(0,2)-1)*ws;
+        if(nx<0||nx>=W||ny<0||ny>=H)break;
+        if((nx-s.x)*(nx-s.x)+(ny-s.y)*(ny-s.y)>kr*kr)break;
+        if(!grid[ny*W+nx]){x=nx;y=ny;}
+        let id=0;
+        for(const[dx,dy]of NB){const qx=x+dx,qy=y+dy;if(qx>=0&&qx<W&&qy>=0&&qy<H&&grid[qy*W+qx]){id=grid[qy*W+qx];break;}}
+        if(id&&rng()<stick){
+          grid[y*W+x]=id;const c=seeds[id-1],d=Math.sqrt((x-c.x)*(x-c.x)+(y-c.y)*(y-c.y));if(d>c.r)c.r=d;
+          const t=added/(np*0.6);ctx.fillStyle=pcol(p,Math.min(1,t),0.9);ctx.fillRect(x,y,1,1);added++;stuck=true;
+          break;
+        }
+      }
     }
     if(i%2000===0)setPr(i/np*100);
   }
@@ -630,10 +681,10 @@ function ifs(W,H,p){
   const type=gp('if_t'),np=gp('if_n'),ps=gp('if_s');
   ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
   const systems={
-    barnsley:{fns:[{a:0,b:0,c:0,d:0.16,e:0,f:0,w:0.01},{a:0.85,b:0.04,c:-0.04,d:0.85,e:0,f:1.6,w:0.85},{a:0.2,b:-0.26,c:0.23,d:0.22,e:0,f:1.6,w:0.07},{a:-0.15,b:0.28,c:0.26,d:0.24,e:0,f:0.44,w:0.07}],sx:0.3,sy:-0.3,tx:W/2,ty:H*.95},
+    barnsley:{fns:[{a:0,b:0,c:0,d:0.16,e:0,f:0,w:0.01},{a:0.85,b:0.04,c:-0.04,d:0.85,e:0,f:1.6,w:0.85},{a:0.2,b:-0.26,c:0.23,d:0.22,e:0,f:1.6,w:0.07},{a:-0.15,b:0.28,c:0.26,d:0.24,e:0,f:0.44,w:0.07}],sx:Math.min(W,H)*0.09,sy:-Math.min(W,H)*0.09,tx:W/2,ty:H*.95},
     sierpinski:{fns:[{a:0.5,b:0,c:0,d:0.5,e:0,f:0,w:0.33},{a:0.5,b:0,c:0,d:0.5,e:0.5,f:0,w:0.33},{a:0.5,b:0,c:0,d:0.5,e:0.25,f:0.5,w:0.34}],sx:Math.min(W,H)*0.9,sy:-Math.min(W,H)*0.9,tx:W*.05,ty:H*.95},
     tree:{fns:[{a:0,b:0,c:0,d:0.5,e:0,f:0,w:0.1},{a:0.42,b:-0.42,c:0.42,d:0.42,e:0,f:0.2,w:0.4},{a:0.42,b:0.42,c:-0.42,d:0.42,e:0,f:0.2,w:0.4},{a:0.1,b:0,c:0,d:0.1,e:0,f:0.2,w:0.1}],sx:Math.min(W,H)*0.8,sy:-Math.min(W,H)*0.8,tx:W/2,ty:H*.95},
-    levy:{fns:[{a:0.5,b:-0.5,c:0.5,d:0.5,e:0,f:0,w:0.5},{a:0.5,b:0.5,c:-0.5,d:0.5,e:0.5,f:0.5,w:0.5}],sx:Math.min(W,H)*0.8,sy:-Math.min(W,H)*0.8,tx:W*.1,ty:H*.7},
+    levy:{fns:[{a:0.5,b:-0.5,c:0.5,d:0.5,e:0,f:0,w:0.5},{a:0.5,b:0.5,c:-0.5,d:0.5,e:0.5,f:0.5,w:0.5}],sx:Math.min(W,H)*0.44,sy:-Math.min(W,H)*0.44,tx:W/2-Math.min(W,H)*0.22,ty:H/2+Math.min(W,H)*0.165},
     dragon:{fns:[{a:0.5,b:-0.5,c:0.5,d:0.5,e:0,f:0,w:0.5},{a:-0.5,b:-0.5,c:0.5,d:-0.5,e:1,f:0,w:0.5}],sx:Math.min(W,H)*0.6,sy:-Math.min(W,H)*0.6,tx:W*.2,ty:H*.7}
   };
   const sys=systems[type]||systems.barnsley;
