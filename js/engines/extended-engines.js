@@ -323,20 +323,35 @@ function space_filling(W,H,p){
     function d2xy(n,d){let rx,ry,s,t=d,x=0,y=0;for(s=1;s<n;s*=2){rx=1&(t/2);ry=1&(t^rx);if(ry===0){if(rx===1){x=s-1-x;y=s-1-y;}const tmp=x;x=y;y=tmp;}x+=s*rx;y+=s*ry;t>>=2;}return{x,y};}
     for(let d=0;d<n*n;d++){const {x,y}=d2xy(n,d);pts.push({x:W/2-sz/2+x/n*sz+sz/(2*n),y:H/2-sz/2+y/n*sz+sz/(2*n),t:d/(n*n)});}
   } else if(type==='gosper'){
-    const sz=Math.min(W,H)*0.85;
+    /* Trace the whole curve in unit steps, then scale it to fit 90% of
+       the canvas and centre it: its extent and tilt change with order. */
     const steps=Math.min(order,5);
-    let ang=0,x2=W/2-sz*0.3,y2=H/2+sz*0.3,len=sz/(Math.pow(2.65,steps));
     let axiom='A';const rules={A:'A-B--B+A++AA+B-',B:'+A-BB--B-A++A+B'};
-    for(let i=0;i<steps;i++){let s='';for(const c of axiom)s+=(rules[c]||c);axiom=s;if(axiom.length>50000)break;}
-    pts.push({x:x2,y:y2,t:0});const da=Math.PI/3;let pi=0;
+    for(let i=0;i<steps;i++){let s='';for(const c of axiom)s+=(rules[c]||c);axiom=s;}
+    let ang=0,x2=0,y2=0,pi=0;const da=Math.PI/3;
+    pts.push({x:0,y:0,t:0});
     for(const c of axiom){pi++;
-      if(c==='A'||c==='B'){x2+=Math.cos(ang)*len;y2+=Math.sin(ang)*len;pts.push({x:x2,y:y2,t:pi/axiom.length});}
+      if(c==='A'||c==='B'){x2+=Math.cos(ang);y2+=Math.sin(ang);pts.push({x:x2,y:y2,t:pi/axiom.length});}
       else if(c==='+')ang+=da;else if(c==='-')ang-=da;
-      if(pts.length>8000)break;
     }
+    let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+    pts.forEach(q=>{if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y;});
+    const k=Math.min(W,H)*0.9/Math.max(x1-x0,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2;
+    pts.forEach(q=>{q.x=W/2+(q.x-cx)*k;q.y=H/2+(q.y-cy)*k;});
   } else {
-    const n=1<<order,sz=Math.min(W,H)*0.9;
-    for(let i=0;i<n*n;i++){pts.push({x:W/2-sz/2+(i%n)/n*sz,y:H/2-sz/2+(Math.floor(i/n))/n*sz,t:i/(n*n)});}
+    /* Peano curve on a 3^lvl grid, from its L-system (90° turns). The
+       level is picked so the grid is about as fine as Hilbert's at the
+       same Order (2^order cells across). */
+    const lvl=Math.max(1,Math.min(5,Math.round(order*Math.LN2/Math.log(3)))),n=Math.pow(3,lvl),sz=Math.min(W,H)*0.9;
+    let axiom='X';const rules={X:'XFYFX+F+YFXFY-F-XFYFX',Y:'YFXFY-F-XFYFX+F+YFXFY'};
+    for(let i=0;i<lvl;i++){let s='';for(const c of axiom)s+=(rules[c]||c);axiom=s;}
+    const raw=[[0,0]];let gx=0,gy=0,dir=0;
+    for(const c of axiom){
+      if(c==='F'){gx+=[1,0,-1,0][dir];gy+=[0,1,0,-1][dir];raw.push([gx,gy]);}
+      else if(c==='+')dir=(dir+1)%4;else if(c==='-')dir=(dir+3)%4;
+    }
+    let mx=0,my=0;raw.forEach(q=>{if(q[0]<mx)mx=q[0];if(q[1]<my)my=q[1];});
+    raw.forEach((q,i)=>pts.push({x:W/2-sz/2+(q[0]-mx+0.5)/n*sz,y:H/2-sz/2+(q[1]-my+0.5)/n*sz,t:i/raw.length}));
   }
   if(pts.length<2){setI('Too complex');return;}
   ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
@@ -677,16 +692,19 @@ function newton_fractal(W,H,p){
       let zr=(px-W/2)*s,zi=(py-H/2)*s;
       let iter=0,rootIdx=0;
       for(;iter<maxI;iter++){
+        /* f = Π(z−root) and f′ by the product rule: (f·g)′ = f′·g + f,
+           with f the product so far (before this factor). */
         let fr=1,fi=0,dfr=0,dfi=0;
-        roots.forEach(rt=>{const ar=zr-rt.r,ai=zi-rt.i;const nr=fr*ar-fi*ai;fi=fr*ai+fi*ar;fr=nr;const ndr=dfr*ar-dfi*ai+fr;dfi=dfr*ai+dfi*ar+fi;dfr=ndr;});
+        roots.forEach(rt=>{const ar=zr-rt.r,ai=zi-rt.i;const ndr=dfr*ar-dfi*ai+fr,ndi=dfr*ai+dfi*ar+fi;const nr=fr*ar-fi*ai,ni=fr*ai+fi*ar;fr=nr;fi=ni;dfr=ndr;dfi=ndi;});
         const dd=dfr*dfr+dfi*dfi+1e-14;const nr=zr-(fr*dfr+fi*dfi)/dd;const ni=zi-(fi*dfr-fr*dfi)/dd;zr=nr;zi=ni;
         let best=Infinity;
         roots.forEach((rt,ri)=>{const d=(zr-rt.r)**2+(zi-rt.i)**2;if(d<best){best=d;rootIdx=ri;}});
         if(best<1e-6)break;
       }
+      /* Hue by root, darker the longer the point took to converge. */
       const t=rootIdx/deg,shade=Math.max(0.15,1-iter/maxI*0.85);
-      const col=pcol(p,t,shade).match(/\d+/g).map(Number);
-      const pi=(py*W+px)*4;img.data[pi]=col[0];img.data[pi+1]=col[1];img.data[pi+2]=col[2];img.data[pi+3]=255;
+      const col=pcol(p,t,1).match(/\d+/g).map(Number);
+      const pi=(py*W+px)*4;img.data[pi]=col[0]*shade;img.data[pi+1]=col[1]*shade;img.data[pi+2]=col[2]*shade;img.data[pi+3]=255;
     }
     if(py%50===0)setPr(py/H*100);
   }
