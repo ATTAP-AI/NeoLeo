@@ -78,6 +78,7 @@
         <button id="gallery-add-btn" title="Add current canvas to My Gallery" style="background:#8a4dc0;border:1px solid #a86ee0;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 12px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s;">+ GALLERY</button>
         <button id="gallery-btn" title="Open My Gallery" style="background:#5a2e8a;border:1px solid #8a4dc0;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 12px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s;">&#128444; MY GALLERY</button>
         <button id="examples-btn" title="Browse example artworks made with NeoLeo" style="background:#0e6f76;border:1px solid #28E0D1;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 12px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s;">&#10022; EXAMPLES</button>
+        <button id="auto-btn" title="Autonomous Mode: describe a goal and NeoLeo’s AI artist makes a finished Work on its own" style="background:#5b2a96;border:1px solid #c79bff;color:#ffffff;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;padding:4px 12px;height:28px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .15s;">&#10042; AUTONOMOUS</button>
       </div>
       <button id="fs-btn" title="Toggle fullscreen canvas" onclick="window._toggleFS&&window._toggleFS()" style="pointer-events:all;background:rgba(10,12,20,0.7);border:1px solid rgba(255,255,255,0.3);color:#97c3b0;font-family:inherit;font-size:9px;padding:2px 8px;cursor:pointer;letter-spacing:.1em;border-radius:2px;transition:all .15s;">&#9974; FULLSCREEN</button>
     </div>
@@ -154,6 +155,7 @@
   <button class="tbtn" id="croptool" data-t="crop" data-tip-name="Crop Canvas" data-tip-key="C" data-tip-desc="Drag to define a crop region. Apply to resize canvas, preserving image content.">&#9986;</button>
   <div class="tsep ai"></div>
   <button class="tbtn ai" id="aitool" data-t="ai" data-tip-name="AI Prompt" data-tip-key="Shift+P" data-tip-desc="Describe changes in plain language. The AI adjusts engines, palettes, lighting and atmosphere to match your intent.">&#10022;</button>
+  <button class="tbtn ai" id="autotool" data-tip-name="Autonomous Mode" data-tip-key="" data-tip-desc="Describe a goal. NeoLeo’s AI artist chooses the engine, colours and finishes, renders, judges and refines the image on its own, then shows the finished Work with save and share buttons.">&#10042;</button>
   <div class="tsep fx"></div>
   <button class="tbtn fx" id="ltool" data-t="lighting" data-tip-name="Lighting" data-tip-key="&#8679;L" data-tip-desc="Add up to 2 light sources (Point, Spot, Rim) with color, intensity, radius, bloom, and ambient fill.">&#8857;</button>
   <button class="tbtn fx" id="atool" data-t="atmo" data-tip-name="Atmosphere" data-tip-key="&#8679;A" data-tip-desc="Vignette, fog/haze, film grain, color grade (temp, sat, contrast, brightness), chromatic aberration.">&#8779;</button>
@@ -1570,6 +1572,6 @@
   #gallery-btn:hover{background:#6e40a0 !important;}
 </style>
 
-<script src="js/main.js?v=14"></script>
+<script src="js/main.js?v=15"></script>
 </body>
 </html>

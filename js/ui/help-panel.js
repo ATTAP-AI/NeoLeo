@@ -89,6 +89,13 @@ var SECTIONS = [
       '<p><strong>Winsor and Newton Sable</strong> \u2014 Six brushes modeled after the legendary W&N Series 7 sable brushes, including miniature, round, flat wash, rigger, and Cotman varieties.</p>'
   },
   {
+    title: 'Autonomous Mode',
+    body: '<p>'+L('Autonomous Mode','#auto-btn','click:#auto-btn')+' makes a finished work of art from a goal written in plain language, such as “the hush of a forest the morning after snow”, with optional instructions (“warm colours only”, “use the Nature Physics engines”). Once you press Start it needs nothing more from you.</p>' +
+      '<p>NeoLeo’s AI artist (Claude) chooses an engine, palette, background, lighting, atmosphere and Nature Lab finishes, and NeoLeo renders them. Claude then looks at the render, scores it out of 10, explains what works and what doesn’t, and revises the recipe. This repeats for the number of refinement rounds you choose (1 to 5), or until Claude is satisfied. A panel shows each step, every round’s thumbnail and score, and a Stop button.</p>' +
+      '<p>The best round becomes your Work. It opens in a window with its title and artist statement, and buttons to <b>save</b> it (PNG, JPEG, My Gallery, or its recipe) and <b>share</b> it (your device’s share sheet, a link, the image itself, X, Facebook or email). A share link carries the whole recipe, so opening it rebuilds exactly the same image in NeoLeo. The Work’s settings stay loaded, so you can keep editing it by hand.</p>' +
+      '<p>Runs use NeoLeo’s shared key, up to a daily number of free runs. When those are used up, or the shared key is switched off, add your own Anthropic API key under “Use my own Anthropic API key”. It is sent to NeoLeo’s server only to make your requests, is never stored there, and is remembered on your device only if you tick the box.</p>'
+  },
+  {
     title: 'Advanced Image Tools',
     body: '<p>These tools let you refine and transform your artwork in powerful ways:</p>' +
       '<ul>' +

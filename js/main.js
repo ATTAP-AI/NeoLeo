@@ -113,6 +113,10 @@
     'js/gallery/gallery.js',
     'js/ui/examples.js',
 
+    // ── Autonomous Mode (drives examples.js's recipe renderer) ──
+    'js/ai/autonomous-config.js',
+    'js/ai/autonomous.js',
+
     // ── Engine init (depends on drawing, layers, experimental — wires engine buttons + palette + resetToBlank) ──
     'js/engines/engine-init.js',
 
@@ -130,6 +134,9 @@
       if (typeof window._sz === 'function') {
         window._sz();
       }
+      // Modules that act on load (e.g. a shared Autonomous Mode link) wait for this
+      window._neoReady = true;
+      document.dispatchEvent(new Event('neoleo:ready'));
       return;
     }
     var src = scripts[idx++];
