@@ -8,6 +8,9 @@
        f²/(N(s−f)) · |z−s|/z, in sensor millimetres turned into pixels,
        using the depth map the Scene engines record (or a guess)
      • bokeh: bright out-of-focus points take the aperture's shape
+     • lens projections: normal (rectilinear, stretching toward the edges
+       at very short focal lengths), full-frame fisheye and circular
+       fisheye (equidistant, r = f·θ, re-projected from the picture)
      • Brown–Conrady radial distortion (barrel or pincushion), lateral
        chromatic aberration (each colour magnified slightly differently),
        natural cos⁴ vignetting from the lens's field angle, soft corners
@@ -29,7 +32,7 @@ function c01(v){return v<0?0:v>1?1:v;}
 function sstep(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
 
 var FSTOPS=[1.2,1.4,1.8,2,2.8,4,5.6,8,11,16,22];
-var DEFAULTS={preset:'35',focal:35,fi:1,focus:50,autofocus:true,blades:'round',exposure:0,wb:6500,medium:'digital',iso:400,
+var DEFAULTS={preset:'35',focal:35,fi:1,focus:50,autofocus:true,blades:'round',projection:'normal',exposure:0,wb:6500,medium:'digital',iso:400,
   distortion:0,ca:20,vignette:40,soft:20,glare:30,stars:0,halation:0,grain:30,sharpen:35,detail:35,depthFrom:'auto',sensor:36,seed:1};
 /* presets: what each camera and lens would plausibly do */
 var PRESETS={
@@ -41,6 +44,9 @@ var PRESETS={
   vintage: {label:'Vintage lens',   focal:50, fi:2, focus:45,autofocus:true, blades:'hex',  sensor:36, medium:'colour film',iso:400,distortion:-10,ca:60,vignette:75,soft:60,glare:65,stars:0,halation:40,sharpen:0, detail:30,exposure:0.1,wb:5600},
   film:    {label:'Colour film',    focal:50, fi:3, focus:50,autofocus:true, blades:'hept', sensor:36, medium:'colour film',iso:400,distortion:-4,ca:20,vignette:40,soft:20,glare:35,stars:10,halation:45,sharpen:10,detail:35,exposure:0.1},
   bw:      {label:'B&W film',       focal:50, fi:4, focus:50,autofocus:true, blades:'hept', sensor:36, medium:'bw film',iso:400,  distortion:-4,ca:0, vignette:45,soft:20,glare:30,stars:10,halation:0, sharpen:20,detail:40,exposure:0},
+  ultrawide:{label:'Ultra-wide 14mm',focal:14, fi:7, focus:60,autofocus:false,blades:'hept', sensor:36, medium:'digital',iso:200, distortion:-12,ca:35,vignette:40,soft:35,glare:30,stars:60,halation:0, sharpen:40,detail:40,exposure:0},
+  fisheye: {label:'Fisheye 8mm',    focal:8,  fi:6, focus:60,autofocus:false,blades:'hept', sensor:36, medium:'digital',iso:200, distortion:0,  ca:40,vignette:30,soft:30,glare:30,stars:40,halation:0, sharpen:35,detail:35,exposure:0,projection:'fisheye'},
+  circular:{label:'Circular fisheye',focal:8, fi:6, focus:60,autofocus:false,blades:'hept', sensor:36, medium:'digital',iso:200, distortion:0,  ca:40,vignette:30,soft:30,glare:30,stars:40,halation:0, sharpen:35,detail:35,exposure:0,projection:'circular'},
   night:   {label:'Night street',   focal:35, fi:0, focus:40,autofocus:true, blades:'round',sensor:36, medium:'digital',iso:3200,distortion:-6, ca:30,vignette:50,soft:25,glare:60,stars:30,halation:0, sharpen:30,detail:25,exposure:0.3}
 };
 var P=clone(DEFAULTS);
@@ -230,8 +236,18 @@ async function develop(src,p,token,onProgress){
   step();
   /* the lens: distortion, lateral chromatic aberration, soft corners, cos⁴ vignetting */
   var OR=new Float32Array(n),OG=new Float32Array(n),OB=new Float32Array(n);
-  var cx=W/2,cy=H/2,hd=Math.hypot(cx,cy),k1=p.distortion/100*0.22,ca=p.ca/100*0.0045;
+  /* negative distortion is barrel (the frame bulges), positive is pincushion */
+  var cx=W/2,cy=H/2,hd=Math.hypot(cx,cy),k1=-p.distortion/100*0.22,ca=p.ca/100*0.0045;
   var fpx=p.focal/36*W,soft=p.soft/100,vg=p.vignette/100,L1=lv[2];
+  var proj=p.projection||'normal';
+  /* a rectilinear wide-angle stretches what lies toward the edges */
+  var ws=proj==='normal'&&p.focal<24?(24-p.focal)/10*0.07:0;
+  /* fisheye: the picture is taken as a straight-line (rectilinear) view whose
+     half-diagonal spans the angle a lens of this focal length would see, and
+     re-projected so distance from the centre grows with angle (equidistant,
+     r = f·θ) instead of with tan θ */
+  var thS=Math.atan(21.6/Math.max(6,p.focal)),tS=Math.tan(thS);
+  var Rmin=Math.min(cx,cy),Rc=Rmin*0.97;
   function bil(A,x,y){
     if(x<0)x=0;if(y<0)y=0;if(x>W-1.001)x=W-1.001;if(y>H-1.001)y=H-1.001;
     var xi=x|0,yi=y|0,tx=x-xi,ty=y-yi,k=yi*W+xi;
@@ -239,15 +255,32 @@ async function develop(src,p,token,onProgress){
   }
   for(var yo=0;yo<H;yo++){
     for(var xo=0;xo<W;xo++){
-      var dx=(xo-cx)/hd,dy=(yo-cy)/hd,r2=dx*dx+dy*dy,sc=1+k1*r2;
-      var sxr=cx+dx*hd*sc*(1+ca),syr=cy+dy*hd*sc*(1+ca);
-      var sxg=cx+dx*hd*sc,syg=cy+dy*hd*sc;
-      var sxb=cx+dx*hd*sc*(1-ca),syb=cy+dy*hd*sc*(1-ca);
-      var o=yo*W+xo,rr=bil(R2,sxr,syr),gg=bil(G2,sxg,syg),bb=bil(B2,sxb,syb);
+      var dxp=xo-cx,dyp=yo-cy,rp=Math.sqrt(dxp*dxp+dyp*dyp),r2,sc,vth,inside=1;
+      if(proj==='fisheye'){
+        /* full frame: the frame's corners land on the picture's corners */
+        var rn=rp/hd,th=rn*thS;
+        sc=rn>1e-6?(Math.tan(th)/tS)/rn:thS/tS;
+        r2=rn*rn;vth=th*0.45;
+      } else if(proj==='circular'){
+        /* the whole view inside an image circle, black around it */
+        var rc=rp/Rc,th2=Math.min(rc,1)*thS;
+        inside=c01((Rc+0.75-rp)/1.5);
+        sc=rp>1e-6?(Rmin*Math.tan(th2)/tS)/rp:Rmin*thS/(tS*Rc);
+        r2=Math.min(1,rc*rc);vth=th2*0.45;
+      } else {
+        r2=rp*rp/(hd*hd);sc=(1+k1*r2)*(1-ws*r2);
+        vth=Math.atan(Math.sqrt(r2)*hd/fpx);
+      }
+      var sxr=cx+dxp*sc*(1+ca),syr=cy+dyp*sc*(1+ca);
+      var sxg=cx+dxp*sc,syg=cy+dyp*sc;
+      var sxb=cx+dxp*sc*(1-ca),syb=cy+dyp*sc*(1-ca);
+      var o=yo*W+xo;
+      if(inside<=0){OR[o]=OG[o]=OB[o]=0;continue;}
+      var rr=bil(R2,sxr,syr),gg=bil(G2,sxg,syg),bb=bil(B2,sxb,syb);
       if(soft>0&&r2>0.25){var w2=soft*sstep(0.25,1,r2)*0.8;rr=rr*(1-w2)+samp(L1,L1.R,sxr,syr)*w2;gg=gg*(1-w2)+samp(L1,L1.G,sxg,syg)*w2;bb=bb*(1-w2)+samp(L1,L1.B,sxb,syb)*w2;}
       /* the cosine-fourth law for the field angle, scaled by the vignette control */
-      var th=Math.atan(Math.sqrt(r2)*hd/fpx),c4=Math.pow(Math.cos(th),4);
-      var vig=1-vg*(1-c4)*1.6-vg*0.25*r2;
+      var c4=Math.pow(Math.cos(vth),4);
+      var vig=(1-vg*(1-c4)*1.6-vg*0.25*r2)*inside;
       if(vig<0)vig=0;
       OR[o]=rr*vig;OG[o]=gg*vig;OB[o]=bb*vig;
     }
@@ -332,9 +365,11 @@ async function develop(src,p,token,onProgress){
     for(i=0;i<n;i++){var dl=(Y[i]-Yb[i])*amt2;dt[i*4]+=dl;dt[i*4+1]+=dl;dt[i*4+2]+=dl;}
     og.putImageData(im2,0,0);
   }
+  /* the aperture's rotation, shared by bokeh and starbursts */
+  var rot=R0()*Math.PI;
   /* bokeh: bright out-of-focus points take the shape of the aperture */
   if(anyBlur){
-    var blades=p.blades==='hex'?6:p.blades==='hept'?7:0,rot=R0()*Math.PI;
+    var blades=p.blades==='hex'?6:p.blades==='hept'?7:0;
     var count=0,limit=7000;
     og.save();og.globalCompositeOperation='lighter';
     for(var by=1;by<H-1&&count<limit;by+=2)for(var bx=1;bx<W-1&&count<limit;bx+=2){
@@ -418,7 +453,7 @@ function apply(){
 var el=null,open=false,pos=null;
 function setRunning(on){if(el)el.querySelector('#cam-apply').disabled=!!on;}
 var SL={
-  'cam-focal':['focal',14,200,1,function(v){return v+' mm';}],
+  'cam-focal':['focal',8,200,1,function(v){return v+' mm';}],
   'cam-fi':['fi',0,FSTOPS.length-1,1,function(v){return 'f/'+FSTOPS[v];}],
   'cam-focus':['focus',0,100,1,function(v){return v+'%';}],
   'cam-exposure':['exposure',-20,20,1,function(v){return (v>0?'+':'')+(v/10).toFixed(1)+' EV';},10],
@@ -480,11 +515,13 @@ function build(){
     '<div class="cam-sec">Lens</div>',
     row('Focal length','cam-focal','Wide angle to telephoto; with the aperture it sets how shallow the focus is'),
     row('Aperture','cam-fi','Wider apertures (smaller f-numbers) blur more in front of and behind the focus'),
+    '<span class="cam-lab" style="display:block;margin-bottom:4px">Projection</span>',
+    seg('projection',[['normal','Normal'],['fisheye','Fisheye'],['circular','Circular fisheye']],'Projection'),
     '<label class="cam-check"><input type="checkbox" id="cam-af"> Autofocus on the nearest thing at the focus point</label>',
     row('Focus point','cam-focus','Low: near the bottom of the frame; high: further up (or the focus distance without autofocus)'),
     '<span class="cam-lab" style="display:block;margin-bottom:4px">Aperture shape (bokeh)</span>',
     seg('blades',[['round','Round'],['hex','6 blades'],['hept','7 blades']],'Aperture shape'),
-    row('Distortion','cam-distortion','Negative: barrel (wide lenses); positive: pincushion (long lenses)'),
+    row('Distortion','cam-distortion','Negative: barrel (wide lenses); positive: pincushion (long lenses). Fisheye projections set their own.'),
     row('Colour fringing','cam-ca','Lateral chromatic aberration toward the corners'),
     row('Vignetting','cam-vignette','Light fall-off toward the corners (the cosine-fourth law)'),
     row('Soft corners','cam-soft','Sharpness falling off toward the edges'),

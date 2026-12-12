@@ -660,7 +660,7 @@ document.addEventListener('pointerup',function(e){
       name:'Camera & Lens',icon:'\u25C9',key:'\u2014',
       desc:'Makes the canvas look photographed, using real optics and imaging methods: depth of field from the thin-lens equation (using the depth the Scene engines record), aperture-shaped bokeh, lens distortion, colour fringing, cosine-fourth vignetting, glare and starbursts, then exposure, white balance, a filmic tone curve and a digital sensor or film.',
       usage:'Pick a camera preset and press Take photo. Adjust the lens, exposure and sensor or film, then Apply (one undo step).',
-      controls:['Camera \u2014 presets from phone to telephoto, vintage, film and night','Focal length and Aperture \u2014 how shallow the focus is','Focus point \u2014 where the lens focuses','Exposure and White balance','Sensor or film \u2014 digital noise and mosaic, or film curve and grain']
+      controls:['Camera \u2014 presets from phone to telephoto, ultra-wide and fisheye, vintage, film and night','Projection \u2014 normal, fisheye or circular fisheye','Focal length and Aperture \u2014 how shallow the focus is','Focus point \u2014 where the lens focuses','Exposure and White balance','Sensor or film \u2014 digital noise and mosaic, or film curve and grain']
     }
   };
 

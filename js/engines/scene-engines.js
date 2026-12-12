@@ -35,6 +35,45 @@ function hex(c){
 }
 function gauss(){let u=rng();if(u<1e-12)u=1e-12;return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307179586*rng());}
 
+/* Each scene is painted on its own off-screen canvas and copied onto the
+   target in one drawImage. Two reasons:
+   • Chrome can anti-alias the same strokes slightly differently on the
+     visible canvas from one render to the next (an off-screen canvas
+     with willReadFrequently is drawn the same way every time), so a
+     seed would not always give the same pixels;
+   • scenes lay their base down with putImageData, which ignores the
+     opacity and blend mode NeoLeo sets before an engine runs (fading
+     over an uploaded image, Multi-Pass Blend, Happy Hallucinations).
+     The single drawImage honours them, compositing the finished
+     scene as one picture.
+   A fresh canvas also starts in the default drawing state, so whatever
+   line or shadow settings earlier work left on the shared context do
+   not reach the scene. */
+let _pendingDepth=null;
+function offscreen(fn){
+  const run=function(W,H,p){
+    const target=ctx;
+    const oc=document.createElement('canvas');oc.width=W;oc.height=H;
+    const og=oc.getContext('2d',{willReadFrequently:true});
+    _pendingDepth=null;
+    window.ctx=og;
+    try{fn(W,H,p);}
+    finally{window.ctx=target;}
+    target.drawImage(oc,0,0);
+    /* the depth map belongs to the main canvas only (Image Density
+       renders engines off screen), with a fingerprint of the engine
+       canvas so the Camera tool can tell whether it still applies */
+    const D=_pendingDepth;_pendingDepth=null;
+    const cvEl=document.getElementById('cv');
+    if(D&&cvEl&&target.canvas===cvEl)
+      window._sceneDepth={W:D.W,H:D.H,a:D.a,engine:window.eng,fp:window._artworkPreview&&window._artworkPreview.cvPrint?window._artworkPreview.cvPrint():null};
+  };
+  /* a whole picture: Create lays it down at full opacity unless it is
+     being faded over an uploaded image (see generate.js) */
+  run.isScene=true;
+  return run;
+}
+
 /* Seeded 2D gradient noise (Perlin's improved fade), roughly -1..1 */
 function makeNoise(){
   const P=new Uint8Array(256);for(let i=0;i<256;i++)P[i]=i;
@@ -1296,14 +1335,11 @@ DepthMap.prototype.commit=function(){
   for(let i=0;i<a.length;i++){if(img[i*4+3]>110)a[i]=(img[i*4]-1)/254;}
   this.g.clearRect(0,0,this.W,this.H);
 };
-/* publish only renders made on the main canvas (Image Density renders
-   engines off screen), with a fingerprint of the engine canvas so the
-   Camera tool can tell whether the depth still belongs to it */
+/* finish the depth map; offscreen() publishes it once the scene is on
+   the target canvas */
 DepthMap.prototype.publish=function(){
   this.commit();
-  const cvEl=document.getElementById('cv');
-  if(!cvEl||ctx.canvas!==cvEl)return;
-  window._sceneDepth={W:this.W,H:this.H,a:this.a,engine:window.eng,fp:window._artworkPreview&&window._artworkPreview.cvPrint?window._artworkPreview.cvPrint():null};
+  _pendingDepth=this;
 };
 /* a context that draws on the canvas and, identically, into the depth map */
 function dual(g,D){
@@ -1574,7 +1610,7 @@ function cityStreet(W,H,p,time,dens,tall,lights,haze,colMode){
   info('Cityscape: street, '+time);
 }
 
-return {landscape,seascape,skyscape,woodland,flowers,cityscape,_util:{DepthMap,dual,depthOf,drawFlower,FLOWERS,GOLDEN,aerial,growTree,makeNoise,lightFor,skyAt,cloudField,cloudAt,paintSky,finish,TIMES,LIGHT,SEASONS,VEG,drawConifer,drawBroadleaf,rgbStr,mix3,cl01,sstep,mix,num,sel,prog,info,gauss,hex}};
+return {landscape:offscreen(landscape),seascape:offscreen(seascape),skyscape:offscreen(skyscape),woodland:offscreen(woodland),flowers:offscreen(flowers),cityscape:offscreen(cityscape),_util:{DepthMap,dual,depthOf,drawFlower,FLOWERS,GOLDEN,aerial,growTree,makeNoise,lightFor,skyAt,cloudField,cloudAt,paintSky,finish,TIMES,LIGHT,SEASONS,VEG,drawConifer,drawBroadleaf,rgbStr,mix3,cl01,sstep,mix,num,sel,prog,info,gauss,hex}};
 })();
 
 ENGINES.landscape=_SCENE_ENGINES.landscape;

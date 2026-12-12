@@ -75,7 +75,9 @@ function generate(){
           ENGINES[eng](W,H,p);
         }
       } else {
-        ctx.save();ctx.globalAlpha=uploadedEngOp;ENGINES[eng](W,H,p);ctx.restore();
+        /* no image: abstract engines keep their usual 80% layering; a
+           Scene engine is a whole picture and goes down at full opacity */
+        ctx.save();ctx.globalAlpha=ENGINES[eng].isScene?1:uploadedEngOp;ENGINES[eng](W,H,p);ctx.restore();
       }
     }catch(er){setI('error: '+er.message);console.error(er);}
     finally{ if(_nlUnwrap){ try{_nlUnwrap();}catch(er){console.error(er);} } }

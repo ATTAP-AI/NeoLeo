@@ -34,6 +34,11 @@
                    lists pin exactly which engines, palettes (null = the
                    piece's own) and gallery pieces it draws on, so it
                    rebuilds the same as NeoLeo grows
+     scene         an engine spec for a Scene engine (landscape, seascape,
+                   skyscape, woodland, flowers, cityscape); shown in Scenes
+     camera        a scene spec plus `cam:{preset, ...overrides, seed}`: the
+                   render is developed by Camera & Lens with that preset and
+                   any settings changed from it, using the scene's depth map
 
    Public API: window._examples = {open, close, openItem, list, recreate}
    ══════════════════════════════════════════════════════════════════ */
@@ -570,7 +575,95 @@
     {id:'90-glass-lattice', title:'Glass Lattice', engineName:'5 engines, 24 layers', paletteName:'Deep Ocean, Aurora, Neon Circuit',
      desc:'A Penrose tiling in deep-ocean blue with twenty-four layers screened over it at low opacity: more Penrose tilings, Delaunay meshes, spanning trees, Voronoi cells and woven knots. Screening only lightens, so the tiling brightens to cyan and violet like lit glass while the other layers glint faintly in the dark corners.',
      spec:{engine:'penrose', palette:'ocean', bg:'#010810', w:1200, h:1200, seed:110, params:{},
-       dens:{layers:24, engines:true, examples:false, base:true, blend:'screen', opacity:25, read:85, fade:30, punch:40, drift:0, scale:0, rotate:0, seed:110, engineList:['penrose', 'delaunay', 'mst', 'voronoi', 'weave_knot'], palList:['ocean', 'aurora', 'neon']}}}
+       dens:{layers:24, engines:true, examples:false, base:true, blend:'screen', opacity:25, read:85, fade:30, punch:40, drift:0, scale:0, rotate:0, seed:110, engineList:['penrose', 'delaunay', 'mst', 'voronoi', 'weave_knot'], palList:['ocean', 'aurora', 'neon']}}},
+    {id:'91-golden-lake', title:'Golden Lake', engineName:'Landscape', paletteName:'Natural colour',
+     desc:'Ranges of snow-tipped mountains in warm golden-hour haze, the farthest paling toward the colour of the sky. Streaming cloud catches the low light, and a still lake mirrors it all above a meadow with a few broadleaf trees grown by branching rules.',
+     spec:{engine:'landscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3101, params:{lsc_t:'golden hour'}}},
+    {id:'92-winter-dawn', title:'Winter Dawn', engineName:'Landscape', paletteName:'Natural colour',
+     desc:'Snow-covered ranges in the pink and violet light just before sunrise, mist lying in the valleys. In the foreground, bare trees, grown limb by limb by branching rules, stand in snow under dry winter grass.',
+     spec:{engine:'landscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3102, params:{lsc_t:'dawn', lsc_s:'winter', lsc_w:'no lake', lsc_h:75}}},
+    {id:'93-headland-at-golden-hour', title:'Headland at Golden Hour', engineName:'Seascape', paletteName:'Natural colour',
+     desc:'The sun low over the sea lays a glittering path across rolling waves, each one reflecting the warm sky more strongly where it is seen at a shallow angle. A hazy headland runs out from the right.',
+     spec:{engine:'seascape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3103, params:{ss_t:'golden hour', ss_c:'headland'}}},
+    {id:'94-midday-beach', title:'Midday Beach', engineName:'Seascape', paletteName:'Natural colour',
+     desc:'A blue sea under streaming high cloud breaks in a line of surf on a sandy beach. Wet sand near the waterline mirrors the sky, then dries to warm sand in the foreground.',
+     spec:{engine:'seascape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3104, params:{ss_t:'midday', ss_c:'beach', ss_w:30, ss_cl:30}}},
+    {id:'95-fair-weather-sky', title:'Fair-Weather Sky', engineName:'Skyscape', paletteName:'Natural colour',
+     desc:'Fair-weather cumulus drift over fields at midday, each cloud painted with a flat base and heaped billows lit from above, smaller and hazier the nearer they sit to the horizon.',
+     spec:{engine:'skyscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3105, params:{sk_y:'cumulus', sk_t:'midday', sk_c:50, sk_l:'fields'}}},
+    {id:'96-storm-over-the-hills', title:'Storm over the Hills', engineName:'Skyscape', paletteName:'Natural colour',
+     desc:'A towering storm cell spreads into its anvil over low hills, rain falling in shafts from its dark base while the low golden-hour sun still lights the clear sky beside it.',
+     spec:{engine:'skyscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3106, params:{sk_y:'storm', sk_t:'golden hour', sk_c:60, sk_l:'hills'}}},
+    {id:'97-autumn-wood', title:'Autumn Wood', engineName:'Woodland', paletteName:'Natural colour',
+     desc:'A path leads into a misty birch wood in autumn. Trunks are painted from far to near with a veil of mist laid between each depth, so the distant ones fade to grey, and orange leaves fill the canopy and the forest floor.',
+     spec:{engine:'woodland', palette:'ember', bg:'#000000', w:1200, h:800, seed:3107, params:{wd_s:'autumn', wd_t:'morning'}}},
+    {id:'98-spring-light', title:'Spring Light', engineName:'Woodland', paletteName:'Natural colour',
+     desc:'Fresh green leaves at midday in a wood where mist softens the distant trunks. Ferns unfurl along the floor, and the canopy is lit on the side that faces the sun.',
+     spec:{engine:'woodland', palette:'ember', bg:'#000000', w:1200, h:800, seed:3108, params:{wd_s:'spring', wd_t:'midday', wd_p:'no path', wd_r:70}}},
+    {id:'99-wildflower-meadow', title:'Wildflower Meadow', engineName:'Flowers', paletteName:'Natural colour',
+     desc:'A meadow of poppies, daisies and cornflowers growing in drifts, the flowers smaller and denser toward a hazy tree line under an afternoon sky.',
+     spec:{engine:'flowers', palette:'ember', bg:'#000000', w:1200, h:800, seed:3109, params:{fw_s:'meadow', fw_k:'mixed', fw_t:'afternoon'}}},
+    {id:'100-sunflowers', title:'Sunflowers', engineName:'Flowers', paletteName:'Natural colour',
+     desc:'Seven sunflowers against a soft green ground in golden light. Each head’s florets are set on the golden-angle spiral real sunflowers grow, inside a ring of yellow petals.',
+     spec:{engine:'flowers', palette:'ember', bg:'#000000', w:1000, h:1250, seed:3110, params:{fw_s:'close-up', fw_k:'sunflowers', fw_t:'golden hour'}}},
+    {id:'101-harbour-at-dusk', title:'Harbour at Dusk', engineName:'Cityscape', paletteName:'Natural colour',
+     desc:'An invented city at dusk under a violet sky. Rows of towers fade into haze with distance, windows light up floor by floor, lamps glow along the quay, and the harbour mirrors it all in rippled reflections.',
+     spec:{engine:'cityscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3111, params:{cs_v:'skyline', cs_t:'dusk'}}},
+    {id:'102-night-street', title:'Night Street', engineName:'Cityscape', paletteName:'Natural colour',
+     desc:'A street at night in one-point perspective, its facades, windows and street lamps projected from eye height toward a single vanishing point. Scattered windows are lit warm and cool.',
+     spec:{engine:'cityscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3112, params:{cs_v:'street', cs_t:'night'}}},
+    {id:'103-city-lights-at-iso-3200', title:'City Lights at ISO 3200', engineName:'Cityscape', paletteName:'Night street',
+     desc:'An invented skyline at night under a full moon, photographed with the Night street preset: 35mm at f/1.2 and ISO 3200. Sensor noise fills the shadows, the city\'s lights glow with lens glare, and the corners fall off in vignetting.',
+     spec:{engine:'cityscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3201, params:{cs_t:'night'},
+       cam:{preset:'night', seed:11}}},
+    {id:'104-poppies-at-f18', title:'Poppies at f/1.8', engineName:'Flowers', paletteName:'Portrait 85mm',
+     desc:'Close-up poppies taken with the Portrait preset: an 85mm lens at f/1.8. The flowers, nearest the camera, stay crisp while the green background melts into blur, placed by the depth the Flowers engine recorded.',
+     spec:{engine:'flowers', palette:'ember', bg:'#000000', w:1000, h:1250, seed:3202, params:{fw_s:'close-up', fw_k:'poppies', fw_t:'afternoon'},
+       cam:{preset:'portrait', seed:12}}},
+    {id:'105-deep-focus-lake', title:'Deep Focus Lake', engineName:'Landscape', paletteName:'Landscape 24mm',
+     desc:'A mountain lake through the Landscape preset: a 24mm lens at f/11, so everything from the meadow to the farthest peaks is in focus. Slight barrel distortion and natural vignetting from the wide angle frame the view.',
+     spec:{engine:'landscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3203, params:{lsc_t:'golden hour'},
+       cam:{preset:'land', seed:13}}},
+    {id:'106-long-lens-sea', title:'Long-Lens Sea', engineName:'Seascape', paletteName:'Telephoto 200mm',
+     desc:'The sun setting over open sea, seen through the Telephoto preset: 200mm at f/2.8. The sun and its glitter path are lifted above white, so they flare with glare the way a bright source does in a real lens.',
+     spec:{engine:'seascape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3204, params:{ss_t:'sunset', ss_c:'open sea'},
+       cam:{preset:'tele', seed:14}}},
+    {id:'107-autumn-wood-on-film', title:'Autumn Wood on Film', engineName:'Woodland', paletteName:'Colour film',
+     desc:'An autumn wood at golden hour on the Colour film preset: 50mm at f/2, focused on a near trunk so the wood behind falls out of focus. Colour-negative tones, grain and a red halation glow give it the look of a print.',
+     spec:{engine:'woodland', palette:'ember', bg:'#000000', w:1200, h:800, seed:3205, params:{wd_s:'autumn', wd_t:'golden hour'},
+       cam:{preset:'film', seed:15}}},
+    {id:'108-street-in-black-and-white', title:'Street in Black and White', engineName:'Cityscape', paletteName:'B&W film',
+     desc:'An afternoon street on the B&W film preset: panchromatic film through a yellow filter, with clumped grain strongest in the mid-tones and the vignetting of a 50mm lens.',
+     spec:{engine:'cityscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3206, params:{cs_v:'street', cs_t:'afternoon'},
+       cam:{preset:'bw', seed:16}}},
+    {id:'109-vintage-meadow', title:'Vintage Meadow', engineName:'Flowers', paletteName:'Vintage lens',
+     desc:'A wildflower meadow at golden hour through the Vintage lens preset: low contrast, strong glare around the sun, soft corners, colour fringing and heavy vignetting, on warm colour film.',
+     spec:{engine:'flowers', palette:'ember', bg:'#000000', w:1200, h:800, seed:3207, params:{fw_s:'meadow', fw_t:'golden hour'},
+       cam:{preset:'vintage', seed:17}}},
+    {id:'110-phone-sunset', title:'Phone Sunset', engineName:'Skyscape', paletteName:'Phone camera',
+     desc:'Sunset cumulus over fields taken with the Phone camera preset. Its small sensor keeps everything in focus, as phones do, and its processing sharpens strongly and lifts the exposure a little.',
+     spec:{engine:'skyscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3208, params:{sk_y:'cumulus', sk_t:'sunset', sk_c:45},
+       cam:{preset:'phone', seed:18}}},
+    {id:'111-dusk-at-f14', title:'Dusk at f/1.4', engineName:'Cityscape', paletteName:'35mm f/1.4',
+     desc:'A street at dusk through a 35mm lens at f/1.4, focused on the nearest buildings. The far end of the street softens with depth, and the lamps and windows glow against the falling light.',
+     spec:{engine:'cityscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3209, params:{cs_v:'street', cs_t:'dusk'},
+       cam:{preset:'35', seed:19}}},
+    {id:'112-slide-film-mountains', title:'Slide-Film Mountains', engineName:'Landscape', paletteName:'Landscape 24mm, slide film',
+     desc:'Autumn mountains above a lake on slide film: 24mm at f/4, with the deep blue sky, saturated colour and strong contrast of reversal film, and a clear reflection in the water.',
+     spec:{engine:'landscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3210, params:{lsc_t:'afternoon', lsc_s:'autumn'},
+       cam:{preset:'land', medium:'slide film', fi:5, seed:20}}},
+    {id:'113-ultra-wide-street', title:'Ultra-Wide Street', engineName:'Cityscape', paletteName:'Ultra-wide 14mm',
+     desc:'An afternoon street through the Ultra-wide 14mm preset. The buildings close to the edges stretch outward, as they do through a very wide straight-line lens, the street seems to rush away, and the sun breaks into a starburst at f/8.',
+     spec:{engine:'cityscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3301, params:{cs_v:'street', cs_t:'afternoon'},
+       cam:{preset:'ultrawide', seed:21}}},
+    {id:'114-fisheye-skyline', title:'Fisheye Skyline', engineName:'Cityscape', paletteName:'Fisheye 8mm',
+     desc:'A harbour skyline at dusk through the Fisheye 8mm preset. The picture is re-projected so distance from the centre follows the viewing angle: the waterfront bows into an arc, the towers near the edges curve, and the middle swells toward you.',
+     spec:{engine:'cityscape', palette:'ember', bg:'#000000', w:1200, h:800, seed:3302, params:{cs_v:'skyline', cs_t:'dusk'},
+       cam:{preset:'fisheye', seed:24}}},
+    {id:'115-circular-fisheye-wood', title:'Circular Fisheye Wood', engineName:'Woodland', paletteName:'Circular fisheye',
+     desc:'A summer wood at midday through the Circular fisheye preset: the whole view held inside an image circle on black, the trunks curving around its rim.',
+     spec:{engine:'woodland', palette:'ember', bg:'#000000', w:1000, h:1000, seed:3304, params:{wd_s:'summer', wd_t:'midday'},
+       cam:{preset:'circular', seed:26}}}
   ];
 
   /* How Recreate drives each Experimental Tool: `list` is the row list
@@ -601,16 +694,48 @@
   }
 
   var GROUPS = ['Engines', 'Experimental Tools', 'Humanize & Filters', 'Naturalize', 'Nature Lab',
-                'Happy Hallucinations', 'Multi-Pass Blend', 'Shuffle', 'Image Density'];
+                'Happy Hallucinations', 'Multi-Pass Blend', 'Shuffle', 'Image Density', 'Scenes', 'Camera & Lens'];
+  var SCENE_ENGINES = {landscape:1, seascape:1, skyscape:1, woodland:1, flowers:1, cityscape:1};
+  var FSTOPS = [1.2, 1.4, 1.8, 2, 2.8, 4, 5.6, 8, 11, 16, 22];
 
   function groupOf(ex){
     if(ex.group) return ex.group;
+    if(ex.spec.cam) return 'Camera & Lens';
+    if(SCENE_ENGINES[ex.spec.engine] && !ex.spec.post && !ex.spec.hh && !ex.spec.shuf && !ex.spec.dens) return 'Scenes';
     if(ex.spec.dens) return 'Image Density';
     if(ex.spec.shuf) return 'Shuffle';
     if(ex.spec.mp) return 'Multi-Pass Blend';
     if(ex.spec.hh) return 'Happy Hallucinations';
     if(ex.spec.nature) return 'Nature Lab';
     return ex.spec.post ? 'Humanize & Filters' : ex.spec.tool ? 'Experimental Tools' : 'Engines';
+  }
+
+  /* a camera piece's effective settings: its preset, then what it changed */
+  function camSettings(c){
+    var pr = (window._CAMERA && window._CAMERA.presets()[c.preset]) || {};
+    var o = {};
+    Object.keys(pr).forEach(function(k){ o[k] = pr[k]; });
+    Object.keys(c).forEach(function(k){ o[k] = c[k]; });
+    return o;
+  }
+  function camLine(c){
+    var o = camSettings(c), med = {digital:'digital sensor', 'colour film':'colour film', 'slide film':'slide film', 'bw film':'black-and-white film'}[o.medium] || o.medium;
+    var parts = [o.focal + 'mm f/' + FSTOPS[o.fi], o.projection === 'fisheye' ? 'full-frame fisheye projection' : o.projection === 'circular' ? 'circular fisheye projection' : '',
+      o.autofocus === false ? 'focus ' + o.focus + '%' : 'autofocus',
+      med + (o.medium === 'digital' ? ' at ISO ' + o.iso : ''),
+      o.exposure ? (o.exposure > 0 ? '+' : '') + o.exposure + ' EV' : '', o.wb && o.wb !== 6500 ? o.wb + ' K' : '',
+      o.glare ? 'glare ' + o.glare + '%' : '', o.stars ? 'starbursts ' + o.stars + '%' : '',
+      o.halation ? 'halation ' + o.halation + '%' : '', o.vignette ? 'vignetting ' + o.vignette + '%' : ''];
+    return 'Camera & Lens: ' + (o.label || c.preset) + ' · ' + parts.filter(Boolean).join(' · ');
+  }
+  function sceneLine(s){
+    var defs = (window.PD && window.PD[s.engine]) || [], out = [];
+    defs.forEach(function(d){
+      var v = s.params && s.params[d.id] != null ? s.params[d.id] : d.df;
+      if(d.sel){ if(d.id.slice(-3) !== '_cm' || v !== 'natural') out.push(v); }
+      else if(s.params && s.params[d.id] != null) out.push(d.n.toLowerCase() + ' ' + v);
+    });
+    return engName(s.engine) + ': ' + out.join(' · ');
   }
 
   function metaLine(ex){
@@ -714,6 +839,8 @@
 
   function recipeLine(ex){
     var s = ex.spec;
+    if(s.cam) return sceneLine(s) + '  →  ' + camLine(s.cam);
+    if(SCENE_ENGINES[s.engine] && !s.post && !s.hh && !s.shuf && !s.dens) return sceneLine(s);
     if(s.dens) return densityLine(s);
     if(s.shuf) return shuffleLine(s.shuf);
     if(s.mp){
@@ -765,7 +892,7 @@
       '<div class="ex-header">' +
         '<div class="ex-heading">' +
           '<div class="ex-title">&#10022; Examples</div>' +
-          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools, its Humanize and finishing filters, Naturalize, the Nature Lab, Happy Hallucinations, Multi-Pass Blend, Shuffle and Image Density. Open any piece to see how it was made, or rebuild it live.</div>' +
+          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools, its Humanize and finishing filters, Naturalize, the Nature Lab, Happy Hallucinations, Multi-Pass Blend, Shuffle, Image Density, its Scene engines and Camera & Lens. Open any piece to see how it was made, or rebuild it live.</div>' +
         '</div>' +
         '<button class="ex-close" id="examples-close" aria-label="Close examples">&#10005;</button>' +
       '</div>' +
@@ -929,6 +1056,7 @@
   function recreate(ex){
     /* Pieces made without the Nature Lab must render with it fully off */
     if(window._natureLab && !ex.spec.nature) window._natureLab.reset();
+    if(ex.spec.cam) return recreateCamera(ex);
     if(ex.spec.dens) return recreateDensity(ex);
     if(ex.spec.shuf) return recreateShuffle(ex);
     if(ex.spec.mp) return recreateMultiPass(ex);
@@ -1349,6 +1477,21 @@
     if(!ok) return false;
     window._SHUF.apply(ex.spec.shuf);
     if(window.setI) window.setI('Recreated example: ' + ex.title + ' — its settings are left in the Shuffle panel');
+    return true;
+  }
+
+  /* the scene is rendered, which records its depth map, then developed
+     by Camera & Lens with the stored settings */
+  async function recreateCamera(ex){
+    if(!window._CAMERA || typeof window._CAMERA.apply !== 'function'){
+      if(window.setI) window.setI('Recreate unavailable — Camera & Lens did not load');
+      return false;
+    }
+    var ok = await recreateEngine(ex);
+    if(!ok) return false;
+    if(window.setI) window.setI('Recreating ' + ex.title + ': developing the photograph…');
+    await window._CAMERA.apply(ex.spec.cam);
+    if(window.setI) window.setI('Recreated example: ' + ex.title);
     return true;
   }
 

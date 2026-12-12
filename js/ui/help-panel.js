@@ -193,12 +193,13 @@ var SECTIONS = [
       '<li><strong>Light sources</strong> \u2014 a screen image stops at white, but lamps and the sun are many times brighter. Near-white areas are lifted back above white first, so glare, bokeh and starbursts come from them as they would in life.</li>' +
       '<li><strong>Depth of field</strong> \u2014 the size of each point\u2019s blur circle comes from the thin-lens equation, from the focal length, the aperture (f-number), the focus distance and how far away the point is. Scene engines record real depth for every pixel; for other pictures, NeoLeo guesses depth (top far, bottom near) or simply blurs away from the focus point. <em>Autofocus</em> focuses on the nearest thing at the focus point.</li>' +
       '<li><strong>Bokeh</strong> \u2014 bright points out of focus take the shape of the aperture: round, or six- or seven-sided like a lens\u2019s blades.</li>' +
+      '<li><strong>Projection</strong> \u2014 an ordinary lens is <em>rectilinear</em>: straight lines stay straight, and at very short focal lengths things toward the edges stretch, as they do through an ultra-wide lens. A <em>fisheye</em> instead maps angle to distance from the centre (equidistant, r = f\u00B7\u03B8), so straight lines bow and the middle of the picture swells. <em>Fisheye</em> fills the frame, the picture\u2019s corners landing on the frame\u2019s; <em>Circular fisheye</em> shows the whole view inside an image circle on black. Both re-project the picture as if it were a wide straight-line view, so nothing is invented beyond its edges.</li>' +
       '<li><strong>The lens</strong> \u2014 radial distortion (barrel for wide lenses, pincushion for long ones, the Brown\u2013Conrady model), lateral chromatic aberration (colours magnified slightly differently toward the corners), natural vignetting from the cosine-fourth law of the lens\u2019s field angle, softer corners, veiling glare around bright areas, and diffraction starbursts on bright points, stronger at small apertures.</li>' +
       '<li><strong>Exposure and colour</strong> \u2014 exposure in stops, white balance from colour temperature (the colour of a glowing black body), and a filmic tone curve that rolls highlights off softly instead of clipping them.</li>' +
       '<li><strong>Sensor or film</strong> \u2014 a digital sensor adds noise as real ones do (shot noise that grows with the light, read noise, both rising with ISO), records colour through a Bayer mosaic and rebuilds it by demosaicing, then reduces colour noise and sharpens. Film instead gives a stock\u2019s tone and colour response (colour negative, slide or black and white through a yellow filter), clumped grain strongest in the mid-tones, and halation, the red glow around bright lights.</li>' +
       '<li><strong>Surface detail</strong> \u2014 fine texture on flat areas, since nothing real is perfectly smooth.</li>' +
       '</ul>' +
-      '<p>Start from a <strong>Camera</strong> preset (Phone camera, 35mm f/1.4, Portrait 85mm, Landscape 24mm, Telephoto 200mm, Vintage lens, Colour film, B&amp;W film, Night street) and adjust from there. Press <em>Take photo</em> to develop it (a second or two), hold <em>original</em> to compare, and <em>Apply</em> to keep it (one undo step). Focal lengths are given as their 35mm equivalents, so the phone preset keeps nearly everything sharp, as phones do.</p>' +
+      '<p>Start from a <strong>Camera</strong> preset (Phone camera, 35mm f/1.4, Portrait 85mm, Landscape 24mm, Telephoto 200mm, Vintage lens, Colour film, B&amp;W film, Ultra-wide 14mm, Fisheye 8mm, Circular fisheye, Night street) and adjust from there. Press <em>Take photo</em> to develop it (a second or two), hold <em>original</em> to compare, and <em>Apply</em> to keep it (one undo step). Focal lengths are given as their 35mm equivalents, so the phone preset keeps nearly everything sharp, as phones do.</p>' +
       '<p>It works best on the Scene engines, whose recorded depth lets focus fall exactly where a lens would put it, and combines well with '+L('Paint from a Picture','.tbtn[data-t="repaint"]','click:.tbtn[data-t="repaint"]')+' run first for a photographed painting.</p>'
   },
   {
@@ -331,11 +332,12 @@ var SECTIONS = [
   },
   {
     title: 'Examples Gallery',
-    body: '<p>'+L('Examples','#examples-btn','click:#examples-btn')+' is a gallery of 90 works made entirely in NeoLeo, in nine groups of ten: Engines, Experimental Tools, Humanize and Filters, Naturalize, the Nature Lab, Happy Hallucinations, Multi-Pass Blend, Shuffle and Image Density.</p>' +
+    body: '<p>'+L('Examples','#examples-btn','click:#examples-btn')+' is a gallery of 115 works made entirely in NeoLeo, in eleven groups: Engines, Experimental Tools, Humanize and Filters, Naturalize, the Nature Lab, Happy Hallucinations, Multi-Pass Blend, Shuffle and Image Density (ten each), Scenes (two of each Scene engine) and Camera &amp; Lens (each camera preset applied to a scene, including the ultra-wide and both fisheyes).</p>' +
       '<ul>' +
       '<li>Open any piece to see how it was made: its engine and palette, size, seeds, and a one-line recipe of the tools and settings used.</li>' +
       '<li><strong>Recreate</strong> rebuilds the piece live in the Image Creation Window from its stored settings, exactly as it was made, leaving those settings in place for you to change.</li>' +
       '<li>Image Density pieces name the exact engines, palettes and gallery pieces they draw on, so they rebuild the same as NeoLeo grows.</li>' +
+      '<li>Camera &amp; Lens pieces render their scene first, which records its depth, then develop it with the stored camera settings, so focus falls in the same place every time.</li>' +
       '</ul>'
   },
   {
