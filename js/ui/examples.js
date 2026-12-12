@@ -17,6 +17,13 @@
                      {hum:{amt,wob,pre,edg,ink,dri,pap}}   Humanize
                      {curves:[[channel, preset], ...]}     Curves presets
                      {nat:{grain:{}, jitter:{}, multi:{}}} Naturalize
+     happy halluc. an engine spec plus `hh:{rand}`: the Happy Hallucinations
+                   drawing-tool overlay, redrawn from the seed it was drawn
+                   with, then flattened onto the render
+     multi-pass    {bg, w, h, mp:{passes:[{engine, palette, seed, params?,
+                   rand, blend}], engBlend, ovrBlend, opacity, decay, blend}}:
+                   each pass is an engine render plus its overlay, then all
+                   are composited as the Multi-Pass Blend panel does
 
    Public API: window._examples = {open, close, openItem, list, recreate}
    ══════════════════════════════════════════════════════════════════ */
@@ -355,7 +362,125 @@
      spec:{engine:'lsystem', palette:'ink', bg:'#f3ecdc', w:1200, h:1200, seed:4142,
        params:{ls_n:5, ls_a:25, ls_t:'plant', ls_w:2.6},
        nature:{fxSeed:52, hand:{q:{press:65, taper:80, ink:45, tremor:0.5, drift:2}},
-         fx:{ink:{q:{tone:'sumi black', spread:7, strength:65}}}}}}
+         fx:{ink:{q:{tone:'sumi black', spread:7, strength:65}}}}}},
+
+    /* ── Happy Hallucinations (51–60). Each pairs one of Happy
+       Hallucinations' moods (an engine and palette) with the drawing-tool
+       overlay it scattered on top, which `hh.rand` redraws exactly. ── */
+    {id:'51-fern-among-pyramids', title:'Fern Among Pyramids', engineName:'IFS / Barnsley', paletteName:'Aurora',
+     desc:'A Barnsley fern grown from eighty thousand points of an iterated function system, in Aurora’s teal and violet. Happy Hallucinations’ grid strategy set rows of outlined triangles around it, then let a single olive brush stroke wander across its base.',
+     spec:{engine:'ifs', palette:'aurora', bg:'#010a0e', w:1200, h:1200, seed:280106, params:{},
+       hh:{rand:194013, note:'grid strategy · triangles, brush stroke'}}},
+    {id:'52-gilded-orbits', title:'Gilded Orbits', engineName:'Flame Fractal', paletteName:'Ink & Paper',
+     desc:'A flame fractal’s gold filaments loop around a dark centre. The radial strategy floated translucent ellipses and a free-form shape over it and drew fine lines out from a focal point, like orbits traced on a star chart.',
+     spec:{engine:'flame_fractal', palette:'ink', bg:'#f4efe4', w:1200, h:1200, seed:385198, params:{},
+       hh:{rand:832628, note:'radial strategy · ellipses, free shape, radiating lines'}}},
+    {id:'53-yellow-thread', title:'Yellow Thread', engineName:'Physarum / Slime Mold', paletteName:'Aurora',
+     desc:'Slime-mould agents lay down a soft green network. The grid strategy set faint triangles at regular intervals, and one yellow brush stroke loops through the middle like a thread pulled across moss.',
+     spec:{engine:'physarum', palette:'aurora', bg:'#010a0e', w:1000, h:1250, seed:260507, params:{},
+       hh:{rand:654545, note:'grid strategy · triangles, brush stroke'}}},
+    {id:'54-charcoal-on-magma', title:'Charcoal on Magma', engineName:'Hydraulic Erosion', paletteName:'Ghost',
+     desc:'Ten thousand raindrops carve a terrain, coloured like a thermal image: grey ridges and pools of molten red, yellow and white. The flow strategy dragged black and white brush and pencil strokes across it, like charcoal gestures on the photograph.',
+     spec:{engine:'hydraulic_erosion', palette:'ghost', bg:'#f0f0f0', w:1000, h:1250, seed:32211, params:{},
+       hh:{rand:737688, note:'flow strategy · brush and pencil strokes'}}},
+    {id:'55-specimen-under-glass', title:'Specimen Under Glass', engineName:'Julia / Mandelbrot', paletteName:'Void',
+     desc:'A Julia set’s white filigree floats in a pale grey disc. The grid strategy arranged rows of small outlined and shaded ellipses above and below it, and a grey brush stroke scribbles an arrow at the edge, like a labelled slide under a microscope.',
+     spec:{engine:'julia_set', palette:'void', bg:'#000000', w:1000, h:1250, seed:148315, params:{},
+       hh:{rand:176641, note:'grid strategy · ellipses, brush stroke'}}},
+    {id:'56-struck-plate', title:'Struck Plate', engineName:'Chladni Figures', paletteName:'Neon Circuit',
+     desc:'A Chladni figure, the pattern sand makes on a vibrating plate, in bold violet with bright green nodal lines. The flow strategy laid a translucent blue rectangle at the centre and scribbled cyan and magenta brush and pencil lines over it.',
+     spec:{engine:'chladni', palette:'neon', bg:'#04000c', w:1200, h:1200, seed:92233, params:{},
+       hh:{rand:770638, note:'flow strategy · brush and pencil strokes, rectangle'}}},
+    {id:'57-ember-colony', title:'Ember Colony', engineName:'Game of Life', paletteName:'Ember',
+     desc:'Eighty generations of Conway’s Game of Life leave a dense field of glowing orange cells. The scatter strategy dropped a thick orange brush loop, an outlined triangle and a spray of soft texture stamps across it at random.',
+     spec:{engine:'game_of_life', palette:'ember', bg:'#080403', w:1200, h:1200, seed:777387, params:{},
+       hh:{rand:171623, note:'scatter strategy · brush stroke, triangle, texture stamps'}}},
+    {id:'58-quarry-wall', title:'Quarry Wall', engineName:'Recursive Subdivision', paletteName:'Earth Strata',
+     desc:'Recursive Subdivision cuts the canvas into stacked blocks of brown and sand, like dressed stone. The scatter strategy added translucent triangles, a faint ellipse and a long line, as if a mason had sketched over the wall.',
+     spec:{engine:'subdivision', palette:'earth', bg:'#100c08', w:1400, h:788, seed:192700, params:{},
+       hh:{rand:297595, note:'scatter strategy · triangles, ellipse, line'}}},
+    {id:'59-neon-graffiti', title:'Neon Graffiti', engineName:'Weave / Knot Diagram', paletteName:'Neon Circuit',
+     desc:'A woven grid of neon strands. The burst strategy packed two clusters of marks around two focal points, scribbled brush strokes and translucent shapes in magenta, yellow, violet and red, like tags sprayed over a chain-link fence.',
+     spec:{engine:'weave_knot', palette:'neon', bg:'#04000c', w:1200, h:1200, seed:581900, params:{},
+       hh:{rand:263822, note:'burst strategy · two bursts of 11 and 10 marks'}}},
+    {id:'60-deep-sea-scrawl', title:'Deep-Sea Scrawl', engineName:'Gravity Wells', paletteName:'Deep Ocean',
+     desc:'Particles falling around four gravity wells leave faint trails across a deep-blue dark. Two bursts of activity add thick cyan brush strokes and pale translucent triangles, like bioluminescent marks in deep water.',
+     spec:{engine:'gravity_wells', palette:'ocean', bg:'#010810', w:1200, h:1200, seed:734559, params:{},
+       hh:{rand:724011, note:'burst strategy · two bursts of 7 and 8 marks'}}},
+
+    /* ── Multi-Pass Blend (61–70). Each pass is a Happy Hallucinations
+       render (engine, palette, overlay); the first is drawn in full and
+       each later pass is blended in with its blend mode, at an opacity
+       that decays pass by pass. ── */
+    {id:'61-rosette-at-night', title:'Rosette at Night', engineName:'3 passes', paletteName:'Neon Circuit, Deep Ocean, Rust & Salt',
+     desc:'A spirograph rosette glows at the centre. Watercolour washes from the second pass, blended by luminosity, cloud the dark around it, and a Delaunay triangulation colour-dodged in adds lighter facets. Each pass brought its own overlay: flowing pencil lines, a grid of ellipses, and bursts of strokes.',
+     spec:{bg:'#04000c', w:1000, h:1250, mp:{engBlend:65, ovrBlend:60, opacity:80, decay:20, blend:'random', passes:[
+       {engine:'spirograph', palette:'neon', seed:874919, rand:120835, blend:'overlay'},
+       {engine:'watercolor', palette:'ocean', seed:258572, rand:294211, blend:'luminosity'},
+       {engine:'delaunay', palette:'rust', seed:607361, rand:566215, blend:'color-dodge'}]}}},
+    {id:'62-five-layer-nocturne', title:'Five-Layer Nocturne', engineName:'5 passes', paletteName:'Neon Circuit, Rust & Salt, Botanic',
+     desc:'A neon flow field is overlaid with flocking boids and two Apollonian gaskets, blended by exclusion and luminosity, and a watercolour pass colour-dodged in at low strength. The overlays pile up in the violet dark: a green ellipse, yellow and cyan rings, a constellation and an olive polygon.',
+     spec:{bg:'#04000c', w:1200, h:1200, mp:{engBlend:60, ovrBlend:65, opacity:75, decay:10, blend:'random', passes:[
+       {engine:'flowfield', palette:'neon', seed:591988, rand:148185, blend:'soft-light'},
+       {engine:'boid_flocking', palette:'rust', seed:28577, rand:588720, blend:'exclusion'},
+       {engine:'apollonian', palette:'neon', seed:778738, rand:428739, blend:'exclusion'},
+       {engine:'apollonian', palette:'botanic', seed:844195, rand:895236, blend:'luminosity'},
+       {engine:'watercolor', palette:'botanic', seed:194682, rand:84794, blend:'color-dodge'}]}}},
+    {id:'63-basin-boundary', title:'Basin Boundary', engineName:'4 passes', paletteName:'Earth Strata, Deep Ocean, Botanic, Neon Circuit',
+     desc:'Newton’s fractal, blended by exclusion, splits the canvas into magenta and blue basins along a chain of beads. A force-directed graph and a wireframe Möbius torus show through beneath, and three constellation overlays scatter dots joined by fine lines.',
+     spec:{bg:'#100c08', w:1000, h:1250, mp:{engBlend:65, ovrBlend:65, opacity:65, decay:10, blend:'random', passes:[
+       {engine:'force_graph', palette:'earth', seed:229137, rand:210075, blend:'exclusion'},
+       {engine:'mobius_torus', palette:'ocean', seed:160626, rand:549535, blend:'source-over'},
+       {engine:'curl_noise', palette:'botanic', seed:160863, rand:665098, blend:'overlay'},
+       {engine:'newton_fractal', palette:'neon', seed:57568, rand:346195, blend:'exclusion'}]}}},
+    {id:'64-moss-terrain', title:'Moss Terrain', engineName:'3 passes', paletteName:'Botanic, Earth Strata',
+     desc:'Space-colonization branches form the base. A hydraulic-erosion terrain, blended by hard light, lays a mottled green landscape over them, and Langton’s Ant adds its diagonal highway of cells. A crosshatch overlay leaves fine parallel lines across the whole.',
+     spec:{bg:'#060d06', w:1200, h:1200, mp:{engBlend:75, ovrBlend:65, opacity:65, decay:10, blend:'random', passes:[
+       {engine:'space_colonization', palette:'botanic', seed:92403, rand:93306, blend:'luminosity'},
+       {engine:'langtons_ant', palette:'earth', seed:99427, rand:674378, blend:'luminosity'},
+       {engine:'hydraulic_erosion', palette:'botanic', seed:84944, rand:125068, blend:'hard-light'}]}}},
+    {id:'65-red-mycelium', title:'Red Mycelium', engineName:'5 passes', paletteName:'Ember, Aurora, Deep Ocean',
+     desc:'Fungal networks thread through the dark twice over. Curl-noise sheets, Truchet tiles and a Game of Life pass are blended in by overlay, multiply and hard light and mostly sink into the black. What stays is red: hyphae, outlined rectangles and a thick scribbled brush stroke.',
+     spec:{bg:'#080403', w:1000, h:1250, mp:{engBlend:50, ovrBlend:85, opacity:70, decay:10, blend:'random', passes:[
+       {engine:'fungal_network', palette:'ember', seed:95855, rand:804642, blend:'screen'},
+       {engine:'curl_noise', palette:'aurora', seed:742403, rand:155556, blend:'overlay'},
+       {engine:'truchet', palette:'ocean', seed:217137, rand:786819, blend:'multiply'},
+       {engine:'fungal_network', palette:'ember', seed:507035, rand:210246, blend:'hard-light'},
+       {engine:'game_of_life', palette:'ember', seed:130497, rand:453936, blend:'overlay'}]}}},
+    {id:'66-terracotta-strata', title:'Terracotta Strata', engineName:'5 passes', paletteName:'Rust & Salt, Neon Circuit, Ember',
+     desc:'Rust-coloured blocks of recursive subdivision form the base. Flocking boids and a ridged multifractal blended by difference, domain-warped noise in overlay and a multiplied Voronoi pass mottle the blocks like fired clay.',
+     spec:{bg:'#0c0806', w:1400, h:788, mp:{engBlend:50, ovrBlend:75, opacity:60, decay:20, blend:'random', passes:[
+       {engine:'subdivision', palette:'rust', seed:290139, rand:835634, blend:'luminosity'},
+       {engine:'boid_flocking', palette:'neon', seed:533070, rand:577451, blend:'difference'},
+       {engine:'ridged_fractal', palette:'ember', seed:732582, rand:266123, blend:'difference'},
+       {engine:'domain_warp', palette:'rust', seed:50588, rand:715934, blend:'overlay'},
+       {engine:'voronoi', palette:'neon', seed:889250, rand:184870, blend:'multiply'}]}}},
+    {id:'67-green-julia', title:'Green Julia', engineName:'3 passes', paletteName:'Botanic, Rust & Salt, Aurora',
+     desc:'A Julia set in botanic greens sits inside a soft circle. A contour map multiplied in darkens the ground, and recursive subdivision in soft light divides it into panels. The overlays add a triangle, long thin lines and crosshatching.',
+     spec:{bg:'#060d06', w:1400, h:788, mp:{engBlend:80, ovrBlend:85, opacity:80, decay:20, blend:'random', passes:[
+       {engine:'julia_set', palette:'botanic', seed:821873, rand:110354, blend:'hard-light'},
+       {engine:'contour_map', palette:'rust', seed:111168, rand:455499, blend:'multiply'},
+       {engine:'subdivision', palette:'aurora', seed:730124, rand:638764, blend:'soft-light'}]}}},
+    {id:'68-amber-resonance', title:'Amber Resonance', engineName:'3 passes', paletteName:'Rust & Salt, Earth Strata, Ember',
+     desc:'Rust-coloured Voronoi cells form the base. A Chladni figure, blended by hard light, lays its rounded lobes and crossing nodal lines over them, and an oscilloscope trace adds faint luminous curves. Texture stamps and an ellipse from the second overlay sit in the cells.',
+     spec:{bg:'#0c0806', w:1200, h:1200, mp:{engBlend:80, ovrBlend:60, opacity:60, decay:10, blend:'random', passes:[
+       {engine:'voronoi', palette:'rust', seed:660813, rand:744806, blend:'multiply'},
+       {engine:'chladni', palette:'earth', seed:490386, rand:93208, blend:'hard-light'},
+       {engine:'oscilloscope', palette:'ember', seed:665708, rand:822057, blend:'luminosity'}]}}},
+    {id:'69-circuit-garden', title:'Circuit Garden', engineName:'4 passes', paletteName:'Botanic, Neon Circuit, Deep Ocean, Aurora',
+     desc:'A wave-function-collapse grid in greens forms the base. Crystal growth screened in, then Truchet tiles and a Hilbert curve blended by difference, break it into flickering cells. Flowing brush strokes from the overlays scribble across in olive, white and violet.',
+     spec:{bg:'#060d06', w:1400, h:788, mp:{engBlend:75, ovrBlend:80, opacity:75, decay:10, blend:'random', passes:[
+       {engine:'wfc', palette:'botanic', seed:17096, rand:533106, blend:'difference'},
+       {engine:'crystal_growth', palette:'neon', seed:341067, rand:4306, blend:'screen'},
+       {engine:'truchet', palette:'ocean', seed:528976, rand:641187, blend:'difference'},
+       {engine:'space_filling', palette:'aurora', seed:212472, rand:369124, blend:'difference'}]}}},
+    {id:'70-blue-caverns', title:'Blue Caverns', engineName:'4 passes', paletteName:'Deep Ocean, Botanic, Aurora',
+     desc:'A cave map in deep-ocean blue forms the base. An L-system plant in hard light, differential growth by exclusion and an Apollonian gasket colour-dodged in add faint branches, curves and circles over its dark islands.',
+     spec:{bg:'#010810', w:1200, h:1200, mp:{engBlend:75, ovrBlend:65, opacity:80, decay:15, blend:'random', passes:[
+       {engine:'cave_map', palette:'ocean', seed:830978, rand:36506, blend:'difference'},
+       {engine:'lsystem', palette:'botanic', seed:37394, rand:745307, blend:'hard-light'},
+       {engine:'growth', palette:'botanic', seed:47682, rand:675976, blend:'exclusion'},
+       {engine:'apollonian', palette:'aurora', seed:186992, rand:752442, blend:'color-dodge'}]}}}
   ];
 
   /* How Recreate drives each Experimental Tool: `list` is the row list
@@ -385,16 +510,21 @@
     });
   }
 
-  var GROUPS = ['Engines', 'Experimental Tools', 'Humanize & Filters', 'Naturalize', 'Nature Lab'];
+  var GROUPS = ['Engines', 'Experimental Tools', 'Humanize & Filters', 'Naturalize', 'Nature Lab',
+                'Happy Hallucinations', 'Multi-Pass Blend'];
 
   function groupOf(ex){
     if(ex.group) return ex.group;
+    if(ex.spec.mp) return 'Multi-Pass Blend';
+    if(ex.spec.hh) return 'Happy Hallucinations';
     if(ex.spec.nature) return 'Nature Lab';
     return ex.spec.post ? 'Humanize & Filters' : ex.spec.tool ? 'Experimental Tools' : 'Engines';
   }
 
   function metaLine(ex){
     var s = ex.spec;
+    if(s.mp) return s.mp.passes.length + ' passes · ' + s.w + ' × ' + s.h + ' · seeds ' +
+      s.mp.passes.map(function(p){ return p.seed; }).join(', ');
     return ex.engineName + ' · ' + ex.paletteName + ' · ' + s.w + ' × ' + s.h + ' · seed ' + s.seed;
   }
 
@@ -449,8 +579,27 @@
     return 'Nature Lab: ' + p.join('  →  ');
   }
 
+  var MP_BLEND_NAMES = {'source-over':'normal', 'color-dodge':'colour dodge', 'soft-light':'soft light',
+                        'hard-light':'hard light'};
+  function engName(key){
+    var n = window.ENAMES && window.ENAMES[key];
+    return n || key;
+  }
+  function palName(key){
+    var o = document.querySelector('#pal option[value="' + key + '"]');
+    return o ? o.textContent : key;
+  }
   function recipeLine(ex){
     var s = ex.spec;
+    if(s.mp){
+      var m = s.mp;
+      return m.passes.map(function(p, i){
+        return (i + 1) + '. ' + engName(p.engine) + ' · ' + palName(p.palette) +
+          (i ? ' · ' + (MP_BLEND_NAMES[p.blend] || p.blend) : '');
+      }).join('  +  ') + '  →  opacity ' + m.opacity + '%, decay ' + m.decay + '%, engine ' + m.engBlend +
+        '%, overlay ' + m.ovrBlend + '%';
+    }
+    if(s.hh) return 'Happy Hallucinations overlay: ' + s.hh.note;
     if(s.nature) return natureLine(s.nature);
     if(!s.post) return '';
     var out = s.post.map(function(step){
@@ -491,7 +640,7 @@
       '<div class="ex-header">' +
         '<div class="ex-heading">' +
           '<div class="ex-title">&#10022; Examples</div>' +
-          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools, its Humanize and finishing filters, Naturalize, and the Nature Lab. Open any piece to see how it was made, or rebuild it live.</div>' +
+          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools, its Humanize and finishing filters, Naturalize, the Nature Lab, Happy Hallucinations and Multi-Pass Blend. Open any piece to see how it was made, or rebuild it live.</div>' +
         '</div>' +
         '<button class="ex-close" id="examples-close" aria-label="Close examples">&#10005;</button>' +
       '</div>' +
@@ -655,6 +804,8 @@
   function recreate(ex){
     /* Pieces made without the Nature Lab must render with it fully off */
     if(window._natureLab && !ex.spec.nature) window._natureLab.reset();
+    if(ex.spec.mp) return recreateMultiPass(ex);
+    if(ex.spec.hh) return recreateHH(ex);
     if(ex.spec.post) return recreateFiltered(ex);
     if(ex.spec.tool) return recreateExperimental(ex);
     return recreateEngine(ex);
@@ -966,6 +1117,96 @@
     } finally {
       restoreRandom();
     }
+  }
+
+  /* ── Happy Hallucinations & Multi-Pass Blend ─────────────────────
+     Happy Hallucinations renders an engine, then scatters drawing-tool
+     marks over it (brush and pencil strokes, lines, shapes, texture
+     stamps) and flattens them in. Every choice the overlay makes comes
+     from Math.random, so a piece keeps the seed its overlay was drawn
+     with and is rebuilt by rendering the engine as usual, then redrawing
+     the overlay with Math.random seeded the same way. Multi-Pass Blend
+     does that once per pass and composites the passes. (The live tools
+     sometimes add an Experimental Tool layer too; gallery pieces leave
+     it out, since not every Experimental Tool rebuilds exactly.) */
+
+  function hhReady(){
+    return !!(window._HH && typeof window._HH.drawOverlay === 'function' &&
+              typeof window._HH.composite === 'function' && byId('cv') && byId('dv'));
+  }
+
+  function copyCanvas(src){
+    var c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    c.getContext('2d').drawImage(src, 0, 0);
+    return c;
+  }
+
+  /* Draw the overlay on the drawing canvas (#dv) with a seeded Math.random. */
+  function drawOverlay(palette, rand){
+    if(window._TEX && typeof window._TEX.seedNoise === 'function') window._TEX.seedNoise(rand);
+    var restoreRandom = seedMathRandom(rand);
+    try{ return window._HH.drawOverlay(palette); }
+    finally{ restoreRandom(); }
+  }
+
+  function clearOverlay(){
+    var dv = byId('dv');
+    dv.getContext('2d').clearRect(0, 0, dv.width, dv.height);
+    if(typeof window._layersReset === 'function') window._layersReset();
+  }
+
+  async function recreateHH(ex){
+    var s = ex.spec;
+    if(!hhReady()){
+      if(window.setI) window.setI('Recreate unavailable — Happy Hallucinations did not load');
+      return false;
+    }
+    var ok = await recreateEngine(ex);
+    if(!ok) return false;
+    drawOverlay(s.palette, s.hh.rand);
+    /* Flatten, as Happy Hallucinations does: stamp the overlay onto the render */
+    byId('cv').getContext('2d').drawImage(byId('dv'), 0, 0);
+    clearOverlay();
+    if(typeof window.genUndoPush === 'function') window.genUndoPush();
+    if(typeof window._onCvRender === 'function') window._onCvRender('Example: ' + ex.title);
+    if(window.setI) window.setI('Recreated example: ' + ex.title);
+    return true;
+  }
+
+  async function recreateMultiPass(ex){
+    var s = ex.spec, m = s.mp;
+    if(!hhReady()){
+      if(window.setI) window.setI('Recreate unavailable — Multi-Pass Blend did not load');
+      return false;
+    }
+    var passes = [];
+    for(var i = 0; i < m.passes.length; i++){
+      var p = m.passes[i];
+      if(window.setI) window.setI('Recreating ' + ex.title + ': pass ' + (i + 1) + ' of ' + m.passes.length + '…');
+      var ok = await recreateEngine({title: ex.title + ' (pass ' + (i + 1) + ' of ' + m.passes.length + ')', spec: {
+        engine: p.engine, palette: p.palette, bg: s.bg, w: s.w, h: s.h, seed: p.seed, params: p.params || {}
+      }});
+      if(!ok) return false;
+      var engine = copyCanvas(byId('cv'));
+      drawOverlay(p.palette, p.rand);
+      var overlay = copyCanvas(byId('dv'));
+      clearOverlay();
+      passes.push({engine: engine, overlay: overlay, blend: p.blend});
+    }
+    var base = document.createElement('canvas');
+    base.width = s.w; base.height = s.h;
+    var bc = base.getContext('2d');
+    bc.fillStyle = s.bg;
+    bc.fillRect(0, 0, s.w, s.h);
+    window._HH.composite(byId('cv').getContext('2d'), passes, {
+      engBlend: m.engBlend / 100, ovrBlend: m.ovrBlend / 100,
+      opacity: m.opacity / 100, decay: m.decay / 100, blendMode: m.blend || 'random'
+    }, base);
+    if(typeof window.genUndoPush === 'function') window.genUndoPush();
+    if(typeof window._onCvRender === 'function') window._onCvRender('Example: ' + ex.title);
+    if(window.setI) window.setI('Recreated example: ' + ex.title);
+    return true;
   }
 
   document.addEventListener('keydown', function(e){

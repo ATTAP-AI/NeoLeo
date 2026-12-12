@@ -471,6 +471,42 @@ function drawHHOverlay(palKey){
   return {strategy:strategy,tools:toolsUsed};
 }
 
+/* ── Multi-Pass compositing ──
+   The first pass is drawn at full strength; each later pass is blended in
+   with its blend mode at an opacity that decays pass by pass. Shared by the
+   live Multi-Pass panel and the Examples gallery, so a gallery piece
+   rebuilds exactly as the panel would composite it.
+   o = {engBlend, ovrBlend, opacity, decay} as 0..1, plus blendMode
+   ('random' uses each pass's own blend). */
+function compositePasses(cctx,passes,o,base){
+  var W=cctx.canvas.width,H=cctx.canvas.height;
+  cctx.clearRect(0,0,W,H);
+  if(base)cctx.drawImage(base,0,0);
+  for(var p=0;p<passes.length;p++){
+    var pass=passes[p];
+    var thisOpacity=Math.max(0.05,o.opacity*Math.pow(1-o.decay,p));
+    var thisBlend=(o.blendMode==='random')?pass.blend:o.blendMode;
+    if(p===0){
+      /* First pass: engine at full, overlay at full */
+      cctx.save();cctx.globalAlpha=1;cctx.drawImage(pass.engine,0,0);cctx.restore();
+      if(pass.overlay){cctx.save();cctx.globalAlpha=1;cctx.drawImage(pass.overlay,0,0);cctx.restore();}
+    } else {
+      /* Subsequent passes: blend with controls */
+      cctx.save();cctx.globalAlpha=o.engBlend*thisOpacity;cctx.globalCompositeOperation=thisBlend;
+      cctx.drawImage(pass.engine,0,0);cctx.restore();
+      if(pass.overlay){
+        cctx.save();cctx.globalAlpha=o.ovrBlend*thisOpacity;cctx.globalCompositeOperation=thisBlend;
+        cctx.drawImage(pass.overlay,0,0);cctx.restore();
+      }
+    }
+  }
+}
+
+/* For the Examples gallery: the moods, the overlay (all of its choices come
+   from Math.random, so a seeded Math.random redraws it exactly) and the
+   Multi-Pass compositor. */
+window._HH={moods:MOODS,drawOverlay:drawHHOverlay,composite:compositePasses};
+
 /* ── History strip (thumbnail row) ── */
 function renderHHStrip(){
   var strip=document.getElementById('hh-hist-strip');
@@ -1049,46 +1085,8 @@ setTimeout(function(){
       var blendMode=document.getElementById('mp-blend-mode').value;
       var decay=(parseInt(document.getElementById('mp-decay').value)||15)/100;
 
-      /* Start from base */
-      cctx.clearRect(0,0,W,H);
-      if(_mpBaseSnap)cctx.drawImage(_mpBaseSnap,0,0);
-
-      /* Blend each pass */
-      for(var p=0;p<_mpPasses.length;p++){
-        var pass=_mpPasses[p];
-        var thisOpacity=passOpacity*Math.pow(1-decay,p);
-        thisOpacity=Math.max(0.05,thisOpacity);
-        var thisBlend=(blendMode==='random')?pass.blend:blendMode;
-
-        if(p===0){
-          /* First pass: engine at full, overlay at full */
-          cctx.save();
-          cctx.globalAlpha=1;
-          cctx.drawImage(pass.engine,0,0);
-          cctx.restore();
-          if(pass.overlay){
-            cctx.save();
-            cctx.globalAlpha=1;
-            cctx.drawImage(pass.overlay,0,0);
-            cctx.restore();
-          }
-        } else {
-          /* Subsequent passes: blend with controls */
-          cctx.save();
-          cctx.globalAlpha=engBlend*thisOpacity;
-          cctx.globalCompositeOperation=thisBlend;
-          cctx.drawImage(pass.engine,0,0);
-          cctx.restore();
-
-          if(pass.overlay){
-            cctx.save();
-            cctx.globalAlpha=ovrBlend*thisOpacity;
-            cctx.globalCompositeOperation=thisBlend;
-            cctx.drawImage(pass.overlay,0,0);
-            cctx.restore();
-          }
-        }
-      }
+      /* Start from base, then blend each pass */
+      compositePasses(cctx,_mpPasses,{engBlend:engBlend,ovrBlend:ovrBlend,opacity:passOpacity,decay:decay,blendMode:blendMode},_mpBaseSnap);
 
       if(window._onCvRender)window._onCvRender('HH Multi-Pass');
       /* Update status */
