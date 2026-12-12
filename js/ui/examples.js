@@ -219,7 +219,68 @@
        sliders:{'morph-p1':30, 'morph-p2':6, 'morph-p3':72, 'morph-p4':30, 'morph-p5':3},
        post:[{hum:{amt:90, wob:60, pre:85, edg:70, ink:95, dri:10, pap:15}},
              {nat:{grain:{type:'paper', amt:25, blend:'multiply'}}}],
-       adjust:{sat:-60, con:15}}}
+       adjust:{sat:-60, con:15}}},
+
+    /* ── Naturalize: each piece is finished with Naturalize alone and
+       shows one of its effects: a grain type or blend, Jitter, Multi-Pass
+       rotation or scale drift, and finally all three together. ── */
+    {id:'31-nebula-iso-6400', group:'Naturalize', title:'Nebula, ISO 6400', engineName:'Flame Fractal', paletteName:'Aurora',
+     desc:'Half a million points of a four-function flame fractal, glowing like gas lit by young stars. Naturalize’s film grain in colour, screened over the image, lifts the black sky into the speckled noise of a long, high-ISO exposure.',
+     spec:{engine:'flame_fractal', palette:'aurora', bg:'#010a0e', w:1200, h:1200, seed:3118,
+       params:{ff_n:4, ff_p:500000, ff_s:1, ff_g:4},
+       lighting:{on:true, bloom:30},
+       atmosphere:{on:true, vig:{str:45, soft:60, col:'#000000'}},
+       post:[{nat:{grain:{type:'film', amt:14, blend:'screen', mono:false}}}]}},
+    {id:'32-frosted-glass', group:'Naturalize', title:'Frosted Glass', engineName:'Voronoi Diagram', paletteName:'Anime',
+     desc:'Seventy Voronoi cells in pastel glass with a soft backlight. Naturalize’s Jitter moves every pixel up to ten pixels at random, so each crisp edge dissolves into the scattered light of acid-etched glass.',
+     spec:{engine:'voronoi', palette:'anime', bg:'#ffe8f2', w:1200, h:1200, seed:3102,
+       params:{vo_n:70, vo_e:2.5, vo_s:'both'},
+       lighting:{on:true, l1:{on:true, type:'point', col:'#fff4e0', int:30, px:60, py:35, rad:700}, bloom:15},
+       atmosphere:{on:true, vig:{str:30, soft:70, col:'#3a1030'}},
+       post:[{nat:{jitter:{amt:10, color:6, width:30}}}]}},
+    {id:'33-pressed-fern', group:'Naturalize', title:'Pressed Fern', engineName:'Iterated Function Systems', paletteName:'Botanic',
+     desc:'Barnsley’s fern: four affine maps, applied two hundred thousand times, grow a frond. Paper-fibre grain in multiply lays it on rag paper like a herbarium sheet, and a pixel of jitter softens the edges of each leaflet.',
+     spec:{engine:'ifs', palette:'botanic', bg:'#efe8d4', w:900, h:1200, seed:3103,
+       params:{if_t:'barnsley', if_n:200000, if_s:0.9},
+       post:[{nat:{grain:{type:'paper', amt:35, blend:'multiply'}, jitter:{amt:1, color:2, width:10}}}]}},
+    {id:'34-oil-on-canvas', group:'Naturalize', title:'Oil on Canvas', engineName:'Recursive Subdivision', paletteName:'Ember',
+     desc:'Seven levels of recursive subdivision in cadmium and ochre, like a colour-field painting. Canvas-weave grain at three times scale, laid on in overlay, brings up the tooth of primed linen under every block of paint.',
+     spec:{engine:'subdivision', palette:'ember', bg:'#1a0e08', w:1200, h:1200, seed:3112,
+       params:{dd:7, dr:0.5, dg:6, dc:12, ds:'fill'},
+       post:[{nat:{grain:{type:'canvas', amt:65, size:3, blend:'overlay'}}}]}},
+    {id:'35-blue-work-sampler', group:'Naturalize', title:'Blue-Work Sampler', engineName:'Conway Game of Life', paletteName:'Deep Ocean',
+     desc:'Eighty generations of Conway’s Game of Life on a 16-pixel grid. Each living cell is stitched in a blue that pales the longer it survives, and cells that have just died linger as faint half-stitches. Linen grain at double scale, in multiply, turns the grid into cross-stitch on an embroidery ground.',
+     spec:{engine:'game_of_life', palette:'ocean', bg:'#e9e0cc', w:1200, h:1200, seed:3113,
+       params:{gl_sc:16, gl_g:80, gl_d:25},
+       post:[{nat:{grain:{type:'linen', amt:40, size:2, blend:'multiply'}}}]}},
+    {id:'36-fossil-coral', group:'Naturalize', title:'Fossil Coral', engineName:'Reaction-Diffusion (Organic)', paletteName:'Earth Strata',
+     desc:'The coral preset of the organic reaction-diffusion engine, grown for 1,200 steps. Coarse sandstone grain at three times scale and two pixels of jitter press the pattern into rock, like a coral fossilised in a limestone slab.',
+     spec:{engine:'reaction_diffusion_b', palette:'earth', bg:'#100c08', w:1200, h:1200, seed:3106,
+       params:{rb_pr:'coral', rb_it:1200, rb_sc:2},
+       post:[{nat:{grain:{type:'sand', amt:45, size:3, blend:'multiply'}, jitter:{amt:2, color:3, width:20}}}]}},
+    {id:'37-light-painting', group:'Naturalize', title:'Light Painting', engineName:'Oscilloscope', paletteName:'Neon Circuit',
+     desc:'Four oscilloscope traces in a 5 : 4 frequency ratio. Multi-Pass lays seven more copies over the first, each turned by up to ten degrees and kept wherever it is lighter, like a lamp swung in front of an open shutter.',
+     spec:{engine:'oscilloscope', palette:'neon', bg:'#000000', w:1200, h:1200, seed:3116,
+       params:{os_x:5, os_y:4, os_n:4, os_w:2.5, os_al:80},
+       post:[{nat:{multi:{passes:8, blend:'lighten', opacity:70, seedDrift:5, scaleDrift:4, rotDrift:10}}}]}},
+    {id:'38-bioluminescence', group:'Naturalize', title:'Bioluminescence', engineName:'Spirograph', paletteName:'Deep Ocean',
+     desc:'Five spirograph rosettes traced over one another until they read as a single glowing animal. Multi-Pass screens five more copies over it, each scaled by up to fifteen percent, so the creature seems to pulse outward like a jellyfish in the dark.',
+     spec:{engine:'spirograph', palette:'ocean', bg:'#000000', w:1200, h:1200, seed:3107,
+       params:{sg_R:280, sg_r:95, sg_d:150, sg_n:5, sg_t:600},
+       lighting:{on:true, bloom:15},
+       post:[{nat:{multi:{passes:6, blend:'screen', opacity:28, seedDrift:3, scaleDrift:15, rotDrift:2}}}]}},
+    {id:'39-gilded-veins', group:'Naturalize', title:'Gilded Veins', engineName:'Physarum / Slime Mold', paletteName:'Aurora',
+     desc:'Eight thousand slime-mould agents lay down trails and follow each other’s scent until a network of veins forms. Colour film grain in colour dodge catches only on the bright veins, so they glitter like gold leaf on jade.',
+     spec:{engine:'physarum', palette:'aurora', bg:'#010a0e', w:1200, h:1200, seed:3111,
+       params:{ph_n:8000, ph_ss:8, ph_sa:40, ph_dd:0.9, ph_ds:1, ph_st:400},
+       post:[{nat:{grain:{type:'film', amt:35, blend:'color-dodge', mono:false}}}]}},
+    {id:'40-end-grain', group:'Naturalize', title:'End Grain', engineName:'Marble / Wood', paletteName:'Rust & Salt',
+     desc:'Growth rings from the wood mode of the Marble / Wood engine, finished with all three Naturalize effects. Multi-Pass in soft light doubles each ring as if it grew unevenly, Jitter frays the edge of every ring, and sandstone grain adds the rough tooth of a freshly sawn log.',
+     spec:{engine:'marble_wood', palette:'rust', bg:'#0c0806', w:1200, h:1200, seed:3130,
+       params:{mw_t:'wood', mw_sc:6, mw_tw:8, mw_r:2},
+       post:[{nat:{multi:{passes:3, blend:'soft-light', opacity:50, seedDrift:30, scaleDrift:2, rotDrift:1},
+                   jitter:{amt:3, color:4, width:25},
+                   grain:{type:'sand', amt:35, size:2, blend:'multiply'}}}]}}
   ];
 
   /* How Recreate drives each Experimental Tool: `list` is the row list
@@ -249,9 +310,10 @@
     });
   }
 
-  var GROUPS = ['Engines', 'Experimental Tools', 'Humanize & Filters'];
+  var GROUPS = ['Engines', 'Experimental Tools', 'Humanize & Filters', 'Naturalize'];
 
   function groupOf(ex){
+    if(ex.group) return ex.group;
     return ex.spec.post ? 'Humanize & Filters' : ex.spec.tool ? 'Experimental Tools' : 'Engines';
   }
 
@@ -264,6 +326,27 @@
   var CURVE_NAMES = {contrast:'S-Curve', brighten:'Brighten', darken:'Darken', invert:'Invert', crossprocess:'Cross-Process'};
   var CHAN_NAMES  = {rgb:'', r:' red', g:' green', b:' blue'};
   var GRAIN_NAMES = {film:'film', paper:'paper-fibre', canvas:'canvas-weave', sand:'sandstone', linen:'linen'};
+  var BLEND_NAMES = {overlay:'overlay', 'soft-light':'soft light', multiply:'multiply', screen:'screen',
+                     'color-dodge':'colour dodge', lighten:'lighten', 'source-over':'normal'};
+  /* "film grain 14% (colour, screen)": scale, colour and blend appear
+     only where they differ from the panel's defaults. */
+  function grainText(g){
+    var x = [];
+    if((g.size || 1) > 1) x.push(g.size + '× scale');
+    if(g.mono === false) x.push('colour');
+    if(g.blend && g.blend !== NAT_DEFAULTS.grainBlend) x.push(BLEND_NAMES[g.blend]);
+    return GRAIN_NAMES[g.type || 'film'] + ' grain ' + (g.amt || NAT_DEFAULTS.grainAmt) + '%' +
+           (x.length ? ' (' + x.join(', ') + ')' : '');
+  }
+  /* "8-pass lighten, turning ±10°": only drifts large enough to shape
+     the piece are named. */
+  function multiText(m){
+    var x = [];
+    if((m.rotDrift || 0) >= 3) x.push('turning ±' + m.rotDrift + '°');
+    if((m.scaleDrift || 0) >= 5) x.push('scaling ±' + m.scaleDrift + '%');
+    return (m.passes || NAT_DEFAULTS.multiPasses) + '-pass ' + BLEND_NAMES[m.blend || NAT_DEFAULTS.multiBlend] +
+           (x.length ? ', ' + x.join(', ') : '');
+  }
   var ADJ_NAMES   = {bri:'brightness', con:'contrast', sat:'saturation', exp:'exposure',
                      hil:'highlights', shd:'shadows', tmp:'temperature', tnt:'tint'};
   function signed(v){ return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
@@ -277,10 +360,11 @@
       }).join(', ');
       if(step.nat){
         var n = step.nat, p = [];
-        if(n.grain)  p.push(GRAIN_NAMES[n.grain.type || 'film'] + ' grain ' + (n.grain.amt || NAT_DEFAULTS.grainAmt) + '%');
+        /* Listed in the order Naturalize applies them. */
+        if(n.multi)  p.push(multiText(n.multi));
         if(n.jitter) p.push('jitter ' + (n.jitter.amt != null ? n.jitter.amt : NAT_DEFAULTS.jitterAmt) + ' px');
-        if(n.multi)  p.push((n.multi.passes || NAT_DEFAULTS.multiPasses) + '-pass ' + (n.multi.blend || NAT_DEFAULTS.multiBlend));
-        return 'Naturalize: ' + p.join(', ');
+        if(n.grain)  p.push(grainText(n.grain));
+        return 'Naturalize: ' + p.join(' · ');
       }
       return '';
     });
@@ -307,7 +391,7 @@
       '<div class="ex-header">' +
         '<div class="ex-heading">' +
           '<div class="ex-title">&#10022; Examples</div>' +
-          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools and its Humanize and finishing filters. Open any piece to see how it was made, or rebuild it live.</div>' +
+          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools, its Humanize and finishing filters, and Naturalize. Open any piece to see how it was made, or rebuild it live.</div>' +
         '</div>' +
         '<button class="ex-close" id="examples-close" aria-label="Close examples">&#10005;</button>' +
       '</div>' +
