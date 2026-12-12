@@ -5,9 +5,11 @@
      • engine renders: the current engine with new seeds, or every
        engine, in the current palette or a mix of palettes. Each is
        rendered off screen, so the canvas is not disturbed;
-     • the Examples gallery pieces;
-     • the visitor's own images, read in the browser and never sent
-       anywhere.
+     • the Examples gallery pieces.
+   A third source, the visitor's own images (read in the browser, never
+   sent anywhere), is built but switched off with ALLOW_MINE, to keep
+   outside images, and questions of attribution and appropriation, out
+   of NeoLeo for now.
    The current artwork can stay underneath as the base layer.
 
    Readability is what keeps a dense stack from turning to grey mush:
@@ -29,6 +31,7 @@ var MAX_LAYERS=100;   /* layers in one image */
 var WORK_MAX=900;     /* longest side layers are kept at, to bound memory */
 var MASK_MAX=192;     /* detail maps are smooth, so they are kept small */
 var MAX_FILES=100,MAX_FILE_BYTES=30*1024*1024;
+var ALLOW_MINE=false;   /* the visitor's own images: hidden for now */
 
 var DEFAULTS={engines:true,examples:false,mine:false,engMode:'this',palMode:'this',base:true,
   layers:24,opacity:60,read:80,fade:30,blend:'even',punch:50,drift:0,scale:0,rotate:0,seed:1};
@@ -70,7 +73,7 @@ function planLayers(p,W,H){
   var types=[];
   if(p.engines&&engs.length)types.push('engine');
   if(p.examples&&exAll.length)types.push('example');
-  if(p.mine&&MINE.length)types.push('mine');
+  if(ALLOW_MINE&&p.mine&&MINE.length)types.push('mine');
   if(!types.length)return [];
   var Re=AP.stream(p.seed,1),Rx=AP.stream(p.seed,2),Rm=AP.stream(p.seed,3),Ra=AP.stream(p.seed,4);
   var ex=shuffled(exAll,Rx),mine=shuffled(MINE.map(function(m,i){return i;}),Rm);
@@ -522,18 +525,18 @@ function buildPanel(){
     '<div class="dens-togs">',
     '<button type="button" class="dens-tog" data-src="engines" aria-pressed="true">Engine renders</button>',
     '<button type="button" class="dens-tog" data-src="examples" aria-pressed="false">Examples</button>',
-    '<button type="button" class="dens-tog" data-src="mine" aria-pressed="false">My images</button>',
+    ALLOW_MINE?'<button type="button" class="dens-tog" data-src="mine" aria-pressed="false">My images</button>':'',
     '</div>',
     '<div class="dens-sub" id="dens-engopts">',
     '<span class="dens-lab">Engines</span>',seg('engMode',[['this','This engine'],['all','All engines']],P.engMode,'Engines'),
     '<span class="dens-lab">Palettes</span>',seg('palMode',[['this','This palette'],['mixed','Mixed palettes']],P.palMode,'Palettes'),
     '</div>',
-    '<div class="dens-sub" id="dens-mineopts" hidden>',
+    ALLOW_MINE?['<div class="dens-sub" id="dens-mineopts" hidden>',
     '<button type="button" class="dens-btn" id="dens-pick">Choose images…</button> ',
     '<span id="dens-picked" style="font-size:12px;color:#fff;">None chosen</span>',
     '<input type="file" id="dens-files" accept="image/*" multiple hidden>',
     '<p class="dens-note" style="margin-top:6px">Your images are read in this browser only. They are not uploaded.</p>',
-    '</div>',
+    '</div>'].join(''):'',
     '<label class="dens-check"><input type="checkbox" id="dens-base" checked> Keep the current image underneath</label>',
     '<div class="dens-sec">Density</div>',
     row('Layers','dens-layers',2,MAX_LAYERS,P.layers,'','How many images are stacked'),
@@ -602,8 +605,10 @@ function buildPanel(){
     });
   });
   el.querySelector('#dens-base').addEventListener('change',function(e){P.base=e.target.checked;S.base=null;schedule();});
-  el.querySelector('#dens-pick').addEventListener('click',function(){el.querySelector('#dens-files').click();});
-  el.querySelector('#dens-files').addEventListener('change',function(e){chooseFiles(e.target.files);e.target.value='';});
+  if(ALLOW_MINE){
+    el.querySelector('#dens-pick').addEventListener('click',function(){el.querySelector('#dens-files').click();});
+    el.querySelector('#dens-files').addEventListener('change',function(e){chooseFiles(e.target.files);e.target.value='';});
+  }
   var seedIn=el.querySelector('#dens-seed');
   seedIn.addEventListener('change',function(){
     var v=parseInt(seedIn.value,10);P.seed=(isNaN(v)||v<1)?1:Math.min(999999,v);seedIn.value=P.seed;schedule();
@@ -649,7 +654,7 @@ function syncUI(){
   });
   el.querySelectorAll('.dens-tog').forEach(function(b){b.setAttribute('aria-pressed',P[b.dataset.src]?'true':'false');});
   el.querySelector('#dens-engopts').hidden=!P.engines;
-  el.querySelector('#dens-mineopts').hidden=!P.mine;
+  var mo=el.querySelector('#dens-mineopts');if(mo)mo.hidden=!P.mine;
   el.querySelector('#dens-base').checked=!!P.base;
   Object.keys(SLIDERS).forEach(function(id){
     var inp=el.querySelector('#'+id),v=el.querySelector('#'+id+'-v');
