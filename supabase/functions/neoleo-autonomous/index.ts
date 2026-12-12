@@ -5,11 +5,11 @@
 //   plan      a goal in, a first recipe out (starts a run on the shared key)
 //   critique  a rendered image and its recipe in, a score, critique, title,
 //             statement and revised recipe out
-//   admin     read or change the kill switch and limits (admin token needed)
+//   admin     read or change the kill switch and limits (admin password needed)
 //
 // Secrets (Edge Function secrets, never in the repository):
 //   ANTHROPIC_API_KEY    the shared key; without it visitors must bring their own
-//   NEOLEO_ADMIN_TOKEN   optional; enables the in-app admin panel
+//   NEOLEO_ADMIN_TOKEN   optional; the admin password, enables the in-app admin panel
 //   ALLOWED_ORIGINS      optional; comma-separated (default neoleo.ai and www)
 //   ALLOW_LOCALHOST      optional; "true" also allows http://localhost and 127.0.0.1
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
@@ -58,10 +58,14 @@ async function visitorId(req: Request): Promise<string> {
   return Array.from(hash.slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function sameSecret(a: string, b: string): boolean {
-  if (!a || !b || a.length !== b.length) return false;
+/** Compares two secrets in constant time (as SHA-256 digests, so their lengths don't leak). */
+async function sameSecret(a: string, b: string): Promise<boolean> {
+  if (!a || !b) return false;
+  const digest = async (s: string) =>
+    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const [x, y] = await Promise.all([digest(a), digest(b)]);
   let d = 0;
-  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
   return d === 0;
 }
 
@@ -140,9 +144,16 @@ Deno.serve(async (req) => {
     }
 
     if (phase === 'admin') {
+      // The admin password is the NEOLEO_ADMIN_TOKEN secret. Repeated wrong
+      // attempts lock admin access (5 per visitor in 15 minutes, 30 in all per hour).
       if (!ADMIN_TOKEN) return fail(origin, 403, 'forbidden', 'Admin access is not set up (NEOLEO_ADMIN_TOKEN).');
-      if (!sameSecret(req.headers.get('x-neoleo-admin') || '', ADMIN_TOKEN)) {
-        return fail(origin, 403, 'forbidden', 'Wrong admin token.');
+      const lock = await rpc('auto_admin_locked', { p_visitor: visitor });
+      if (lock.locked === true) {
+        return fail(origin, 429, 'locked', 'Too many wrong passwords. Admin access is locked for 15 minutes.');
+      }
+      if (!(await sameSecret((req.headers.get('x-neoleo-admin') || '').trim(), ADMIN_TOKEN.trim()))) {
+        await rpc('auto_admin_failed', { p_visitor: visitor });
+        return fail(origin, 403, 'wrong_password', 'Wrong admin password.');
       }
       const num = (v: unknown) => (v == null || v === '' ? null : Math.round(Number(v)));
       const s = await rpc('auto_admin', {

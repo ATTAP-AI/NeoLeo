@@ -553,12 +553,18 @@ function openSetup(){
 function closeSetup(){ if (setup) setup.classList.remove('open'); }
 
 /* ── Admin (shown when the URL contains "admin") ─────────────── */
+/* Password protected: nothing here is shown or changed until the server
+   accepts the admin password (the NEOLEO_ADMIN_TOKEN secret), and the
+   server locks admin access after repeated wrong passwords. */
 function buildAdmin(){
   var box = el('details', {class: 'au-admin'}, [
-    el('summary', {text: 'Admin: shared key and limits'}),
-    el('label', {class: 'au-lbl', for: 'au-admtok', text: 'Admin token'}),
-    el('input', {class: 'au-in', id: 'au-admtok', type: 'password', autocomplete: 'off', value: sessionStorage.getItem(SS_ADMIN) || ''}),
-    el('div', {class: 'au-btns'}, [el('button', {class: 'au-btn', text: 'Load', onclick: function(){ admin({}); }})]),
+    el('summary', {text: 'Admin'}),
+    el('div', {id: 'au-admlogin'}, [
+      el('label', {class: 'au-lbl', for: 'au-admtok', text: 'Admin password'}),
+      el('input', {class: 'au-in', id: 'au-admtok', type: 'password', autocomplete: 'current-password',
+        onkeydown: function(e){ if (e.key === 'Enter'){ e.preventDefault(); admin({}); } }}),
+      el('div', {class: 'au-btns'}, [el('button', {class: 'au-btn', text: 'Unlock', onclick: function(){ admin({}); }})])
+    ]),
     el('div', {id: 'au-admpanel', style: 'display:none'}, [
       el('div', {class: 'au-keystate', id: 'au-admstate', style: 'margin-top:10px'}),
       el('div', {class: 'au-btns'}, [el('button', {class: 'au-btn danger', id: 'au-admtoggle', onclick: function(){
@@ -568,21 +574,37 @@ function buildAdmin(){
         el('div', {}, [el('label', {class: 'au-lbl', for: 'au-admper', text: 'Free runs per visitor per day'}), el('input', {class: 'au-in', id: 'au-admper', type: 'number', min: '0', max: '1000'})]),
         el('div', {}, [el('label', {class: 'au-lbl', for: 'au-admglob', text: 'Free runs per day, all visitors'}), el('input', {class: 'au-in', id: 'au-admglob', type: 'number', min: '0', max: '100000'})])
       ]),
-      el('div', {class: 'au-btns'}, [el('button', {class: 'au-btn', text: 'Save limits', onclick: function(){
-        admin({perVisitorDaily: $('au-admper').value, globalDaily: $('au-admglob').value});
-      }})])
+      el('div', {class: 'au-btns'}, [
+        el('button', {class: 'au-btn', text: 'Save limits', onclick: function(){
+          admin({perVisitorDaily: $('au-admper').value, globalDaily: $('au-admglob').value});
+        }}),
+        el('button', {class: 'au-btn', text: 'Lock', onclick: function(){ adminLock('Locked.'); }})
+      ])
     ]),
     el('div', {class: 'au-msg', id: 'au-admmsg', role: 'status'})
   ]);
+  // Stay unlocked for the rest of this browser tab's session.
+  if (sessionStorage.getItem(SS_ADMIN)){ box.open = true; setTimeout(function(){ admin({}); }, 0); }
   return box;
 }
+function adminLock(msg, cls){
+  sessionStorage.removeItem(SS_ADMIN);
+  S.admin = null;
+  if ($('au-admtok')) $('au-admtok').value = '';
+  if ($('au-admpanel')) $('au-admpanel').style.display = 'none';
+  if ($('au-admlogin')) $('au-admlogin').style.display = '';
+  setMsg('au-admmsg', msg || '', cls);
+}
 async function admin(change){
-  var tok = $('au-admtok').value.trim();
-  if (!tok){ setMsg('au-admmsg', 'Enter the admin token.', 'err'); return; }
-  sessionStorage.setItem(SS_ADMIN, tok);
-  setMsg('au-admmsg', 'Working…');
+  var tok = ($('au-admtok').value || '').trim() || sessionStorage.getItem(SS_ADMIN) || '';
+  if (!tok){ setMsg('au-admmsg', 'Enter the admin password.', 'err'); return; }
+  var changing = Object.keys(change || {}).length > 0;
+  setMsg('au-admmsg', changing ? 'Saving…' : 'Checking…');
   try {
     var r = await call('admin', change, null, {'x-neoleo-admin': tok});
+    sessionStorage.setItem(SS_ADMIN, tok);
+    $('au-admtok').value = '';
+    $('au-admlogin').style.display = 'none';
     S.admin = r;
     $('au-admpanel').style.display = '';
     $('au-admstate').textContent = 'Shared key is ' + (r.sharedKeyEnabled ? 'ON' : 'OFF (visitors must bring their own key)') +
@@ -591,10 +613,11 @@ async function admin(change){
     $('au-admtoggle').textContent = r.sharedKeyEnabled ? 'Switch the shared key OFF' : 'Switch the shared key ON';
     $('au-admper').value = r.perVisitorDaily;
     $('au-admglob').value = r.globalDaily;
-    setMsg('au-admmsg', 'Saved settings are live for everyone.', 'ok');
+    setMsg('au-admmsg', changing ? 'Saved. The new settings are live for everyone.' : 'Unlocked.', 'ok');
     refreshStatus();
   } catch (e){
-    setMsg('au-admmsg', e.message, 'err');
+    if (e.code === 'wrong_password' || e.code === 'locked' || e.code === 'forbidden') adminLock(e.message, 'err');
+    else setMsg('au-admmsg', e.message, 'err');
   }
 }
 

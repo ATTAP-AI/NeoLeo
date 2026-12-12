@@ -27,9 +27,16 @@ has been switched off. Visitors are counted by a salted hash of their IP
 address.
 
 Switch the shared key off or on, or change the limits, from the Admin section of
-the Autonomous Mode dialog (open NeoLeo with `#admin` in the URL; needs
-`NEOLEO_ADMIN_TOKEN`), or edit the `auto_settings` row in the Supabase table
-editor.
+the Autonomous Mode dialog (open NeoLeo with `#admin` in the URL), or edit the
+`auto_settings` row in the Supabase table editor.
+
+The Admin section is password protected: it shows only a password box until the
+server accepts the admin password, which is the `NEOLEO_ADMIN_TOKEN` secret (a
+random string or a password of your choice; change it on the Secrets page). The
+server checks it, never the browser, and after 5 wrong passwords from one
+visitor in 15 minutes, or 30 from anyone in an hour, admin access is locked
+for a while (`auto_admin_fails`). The browser keeps the password only for the
+tab's session; **Lock** forgets it.
 
 ## Setup
 
@@ -37,10 +44,11 @@ Live since 2026-12-12 in the Supabase project "NeoLeo"
 (`utpyilgqverroadazcrk`, us-east-1). Secrets page:
 https://supabase.com/dashboard/project/utpyilgqverroadazcrk/functions/secrets
 
-1. Apply `supabase/migrations/20261212000000_autonomous_mode.sql`.
+1. Apply the migrations in `supabase/migrations/` (`20261212000000_autonomous_mode.sql`,
+   then `20261212010000_autonomous_admin_lockout.sql`).
 2. Set the Edge Function secrets (Dashboard → Edge Functions → Secrets):
    - `ANTHROPIC_API_KEY`: the shared key (required for free runs)
-   - `NEOLEO_ADMIN_TOKEN`: a long random string (optional; enables the admin panel)
+   - `NEOLEO_ADMIN_TOKEN`: the admin password, a long random string or a strong password (optional; enables the admin panel)
    - `ALLOW_LOCALHOST=true`: optional, to test from `http://localhost`
    - `ALLOWED_ORIGINS`: optional; defaults to `https://neoleo.ai,https://www.neoleo.ai`
 3. Deploy `neoleo-autonomous` with JWT verification off. The function checks
