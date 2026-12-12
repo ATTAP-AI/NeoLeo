@@ -147,7 +147,7 @@ function blendData(lower, upper, W, H, mix, mode){
   if (a >= 1 && mode === 'normal') return upper;
   if (!tmpA){ tmpA = document.createElement('canvas'); tmpB = document.createElement('canvas'); }
   tmpA.width = W; tmpA.height = H; tmpB.width = W; tmpB.height = H;
-  var ca = tmpA.getContext('2d'), cb = tmpB.getContext('2d');
+  var ca = tmpA.getContext('2d', {willReadFrequently: true}), cb = tmpB.getContext('2d', {willReadFrequently: true});
   ca.putImageData(new ImageData(new Uint8ClampedArray(lower), W, H), 0, 0);
   cb.putImageData(new ImageData(new Uint8ClampedArray(upper), W, H), 0, 0);
   ca.globalAlpha = a;

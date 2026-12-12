@@ -7,11 +7,17 @@
    Use `var` (not const) so these live on `window.*` and can be
    temporarily swapped to offscreen canvases by the Showcase
    thumbnail renderer without affecting the visible canvas.       */
-var uv=document.getElementById('uv'),uctx=uv.getContext('2d');
-var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-var lv=document.getElementById('lv'),lctx=lv.getContext('2d');
-var dv=document.getElementById('dv'),dctx=dv.getContext('2d');
-var av=document.getElementById('av'),actx=av.getContext('2d');
+/* willReadFrequently keeps these canvases in software rendering from the
+   start. The app reads their pixels constantly, so the browser would
+   switch them to software after a few reads anyway; doing it up front
+   means the same seed always gives the same pixels (GPU and software
+   rendering draw gradients and anti-aliased edges slightly differently). */
+var _cvOpts={willReadFrequently:true};
+var uv=document.getElementById('uv'),uctx=uv.getContext('2d',_cvOpts);
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d',_cvOpts);
+var lv=document.getElementById('lv'),lctx=lv.getContext('2d',_cvOpts);
+var dv=document.getElementById('dv'),dctx=dv.getContext('2d',_cvOpts);
+var av=document.getElementById('av'),actx=av.getContext('2d',_cvOpts);
 
 /* ── Upload state ── */
 let uploadedImg=null,uploadedOp=1,uploadedMode='under',uploadedFit='contain',uploadedBlend='source-over',uploadedEngBlend='source-over',uploadedEngOp=0.8,uploadedEngOn=true;

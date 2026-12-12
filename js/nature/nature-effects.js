@@ -305,13 +305,13 @@ NLFX.paint = {
     var base = src;
     if (q.source === 'reference image' && env.ref){
       var rc = document.createElement('canvas'); rc.width = W; rc.height = H;
-      var rx = rc.getContext('2d'), sc = Math.max(W / env.ref.width, H / env.ref.height);
+      var rx = rc.getContext('2d', {willReadFrequently: true}), sc = Math.max(W / env.ref.width, H / env.ref.height);
       rx.drawImage(env.ref, (W - env.ref.width * sc) / 2, (H - env.ref.height * sc) / 2, env.ref.width * sc, env.ref.height * sc);
       base = rx.getImageData(0, 0, W, H).data;
     }
     var SR = chan(base, n, 0), SG = chan(base, n, 1), SB = chan(base, n, 2);
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var cx = cv.getContext('2d');
+    var cx = cv.getContext('2d', {willReadFrequently: true});
     var mr = 0, mg = 0, mb = 0;
     for (i = 0; i < n; i += 7){ mr += SR[i]; mg += SG[i]; mb += SB[i]; }
     var cnt = Math.ceil(n / 7);

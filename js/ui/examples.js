@@ -793,6 +793,11 @@
     if(typeof window._focusOnParams === 'function') window._focusOnParams();
     if(window.setI) window.setI('Recreated example: ' + ex.title);
     await waitRender();
+    /* Redraw lighting and atmosphere now that every setting has landed:
+       the render can run before the last light values are applied, which
+       would otherwise leave part of the previous piece's light. */
+    if(typeof window.renderLighting === 'function') window.renderLighting();
+    if(typeof window.renderAtmosphere === 'function') window.renderAtmosphere();
     if(s.nature && s.nature.fx && window._natureLab){
       window._natureLab.runFinish();
       if(window.setI) window.setI('Recreated example: ' + ex.title + ' — its settings are left in the Nature Lab');
