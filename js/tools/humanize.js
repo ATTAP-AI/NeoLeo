@@ -243,16 +243,21 @@ function buildHumPanel(){
     closeHumPanel();
   });
 
-  /* ── Read params from sliders ── */
+  /* ── Read params from sliders (0 is a valid setting, so only a
+     missing/unparseable value falls back to the default) ── */
+  function sv(id,def){
+    var v=parseInt(document.getElementById(id).value,10);
+    return isNaN(v)?def:v;
+  }
   function getParams(){
     return {
-      amount:parseInt(document.getElementById('hum-amt').value)||50,
-      wobble:parseInt(document.getElementById('hum-wob').value)||50,
-      pressure:parseInt(document.getElementById('hum-pre').value)||40,
-      edgeRough:parseInt(document.getElementById('hum-edg').value)||45,
-      inkPool:parseInt(document.getElementById('hum-ink').value)||35,
-      colourDrift:parseInt(document.getElementById('hum-dri').value)||30,
-      paper:parseInt(document.getElementById('hum-pap').value)||25
+      amount:sv('hum-amt',50),
+      wobble:sv('hum-wob',50),
+      pressure:sv('hum-pre',40),
+      edgeRough:sv('hum-edg',45),
+      inkPool:sv('hum-ink',35),
+      colourDrift:sv('hum-dri',30),
+      paper:sv('hum-pap',25)
     };
   }
 
@@ -504,5 +509,15 @@ openHumPanel=function(){
 window._humEnsureBuilt = function(){ buildHumPanel(); };
 window._humOpen = function(){ openHumPanel(); };
 window._humClose = function(){ closeHumPanel(); };
+/* Rebuild the wobble/drift/paper noise table from a seed (it is
+   otherwise random per page load) so a scripted Humanize, such as the
+   Examples gallery's Recreate, comes out the same every time. */
+window._humSeedNoise = function(n){
+  var s=(n>>>0)||1;
+  for(var i=0;i<512;i++){
+    s=(Math.imul(s,1664525)+1013904223)>>>0;
+    _hPerm[i]=s/4294967296*2-1;
+  }
+};
 
 })();

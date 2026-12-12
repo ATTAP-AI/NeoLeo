@@ -7,7 +7,18 @@
    Image Creation Window. Images live in assets/examples/: a full-size
    JPG plus a -thumb.jpg used by the grid.
 
-   Public API: window._examples = {open, close, list}
+   Three kinds of spec:
+     engine        {engine, palette, bg, w, h, seed, params, lighting?, atmosphere?}
+     experimental  {tool, mode, palette, bg, w, h, seed, sliders, ...}
+     filtered      either of the above plus `post`, a list of finishing
+                   steps run in order on the flattened render, `adjust`
+                   (Image Adjustments) and `rand`, the seed for the
+                   filters' random grain:
+                     {hum:{amt,wob,pre,edg,ink,dri,pap}}   Humanize
+                     {curves:[[channel, preset], ...]}     Curves presets
+                     {nat:{grain:{}, jitter:{}, multi:{}}} Naturalize
+
+   Public API: window._examples = {open, close, openItem, list, recreate}
    ══════════════════════════════════════════════════════════════════ */
 (function(){
   'use strict';
@@ -19,6 +30,14 @@
   var NEUTRAL_LIGHT = {on:false, l1:{on:false}, l2:{on:false}, bloom:0, ambInt:0};
   var NEUTRAL_ATMO  = {on:false, vig:{str:0, soft:50, col:'#000000'}, fog:{type:'none', den:0},
                        grain:0, aber:0, grade:{temp:0, sat:0, con:0, bri:0}};
+
+  /* Humanize and Naturalize panel defaults: a filtered piece states only
+     what it changes, and everything else is put back to these. */
+  var HUM_DEFAULTS = {amt:50, wob:50, pre:40, edg:45, ink:35, dri:30, pap:25};
+  var NAT_DEFAULTS = {grainType:'film', grainAmt:25, grainSize:1, grainBlend:'overlay', grainMono:true,
+                      jitterAmt:2, jitterColor:3, jitterWidth:10,
+                      multiPasses:3, multiBlend:'screen', multiOpacity:40,
+                      multiSeedDrift:5, multiScaleDrift:2, multiRotDrift:1};
 
   var EXAMPLES = [
     {id:'01-ember-currents', title:'Ember Currents', engineName:'Flow Field', paletteName:'Ember',
@@ -119,7 +138,88 @@
     {id:'20-murrays-forest', title:'Murray’s Forest', engineName:'Morphogenesis · Vascular Branching', paletteName:'Botanic',
      desc:'Three trees grown under Murray’s law, where a parent branch’s radius cubed equals the sum of its children’s: the rule shared by trees, lungs and river deltas.',
      spec:{tool:'morph', mode:'Vascular Branching', palette:'botanic', bg:'#060d06', w:1400, h:788, seed:5007,
-       sliders:{'morph-p1':30, 'morph-p2':6, 'morph-p3':72, 'morph-p4':30, 'morph-p5':3}}}
+       sliders:{'morph-p1':30, 'morph-p2':6, 'morph-p3':72, 'morph-p4':30, 'morph-p5':3}}},
+
+    /* ── Humanize & Filters: a render finished with Humanize, Curves,
+       Naturalize and Image Adjustments to read as a hand-made print ── */
+    {id:'21-sanguine-studies', title:'Sanguine Studies', engineName:'Lissajous Mesh', paletteName:'Ink & Paper',
+     desc:'A sheet of Lissajous figures, the curves two vibrations at right angles trace together, redrawn as a red-chalk study. Humanize presses the lines unevenly and pools pigment where they cross, Curves lifts red and drops green and blue to turn ink into sanguine on toned paper, and Naturalize adds a sandstone tooth.',
+     spec:{engine:'lissajous', palette:'ink', bg:'#efe4d0', w:900, h:1200, seed:2421,
+       params:{lr:6, lc:4, lt:500, lw:1.6, la:60},
+       post:[{hum:{amt:80, wob:35, pre:90, edg:85, ink:80, dri:5, pap:10}},
+             {curves:[['r','brighten'], ['b','darken'], ['g','darken']]},
+             {nat:{grain:{type:'sand', amt:14, size:2, blend:'multiply'}}}],
+       adjust:{con:15}}},
+    {id:'22-cyanotype-penrose', title:'Cyanotype Penrose', engineName:'Penrose Tiling', paletteName:'Void',
+     desc:'Five rounds of Penrose subdivision in white on Prussian blue, finished like a sun print. Humanize’s paper pass mottles the ground the way an uneven coating does on a cyanotype, Curves pushes blue up and red down, and a paper-fibre grain softens the whites.',
+     spec:{engine:'penrose', palette:'void', bg:'#173a73', w:1200, h:1200, seed:2416,
+       params:{pe_d:5, pe_s:'both'},
+       post:[{hum:{amt:80, wob:25, pre:50, edg:60, ink:20, dri:10, pap:50}},
+             {curves:[['b','brighten'], ['r','darken']]},
+             {nat:{grain:{type:'paper', amt:35, blend:'soft-light'}}}]}},
+    {id:'23-woodcut-contours', title:'Woodcut Contours', engineName:'Contour / Isoline Map', paletteName:'Earth Strata',
+     desc:'Twenty-five isolines of a noise terrain, cut like a woodblock. Humanize roughens every edge and pools ink where the lines crowd together, two Curves presets crush the tones toward ink and paper, and sandstone grain with a pixel of jitter adds the grain of the block.',
+     spec:{engine:'contour_map', palette:'earth', bg:'#efe3c8', w:1400, h:788, seed:2306,
+       params:{ct_l:25, ct_sc:5, ct_w:2, ct_s:'lines'},
+       post:[{hum:{amt:80, wob:25, pre:80, edg:95, ink:90, dri:0, pap:10}},
+             {curves:[['rgb','contrast'], ['rgb','darken']]},
+             {nat:{grain:{type:'sand', amt:20, blend:'multiply'}, jitter:{amt:1, color:0, width:5}}}],
+       adjust:{con:20}}},
+    {id:'24-wet-on-wet', title:'Wet-on-Wet', engineName:'Watercolor / Wet Media', paletteName:'Anime',
+     desc:'Thirty-four translucent washes from the Watercolor engine. Humanize at full colour drift lets the hues wander inside each wash and darkens the pooled edges, Curves deepens the pigment and cools the blues, and paper-fibre grain brings up the tooth of cold-pressed paper.',
+     spec:{engine:'watercolor', palette:'anime', bg:'#fbf7ef', w:1200, h:1200, seed:2408,
+       params:{wc_l:34, wc_b:1.6, wc_bl:5, wc_w:1.3},
+       post:[{hum:{amt:90, wob:80, pre:50, edg:40, ink:80, dri:90, pap:15}},
+             {curves:[['rgb','darken'], ['b','brighten']]},
+             {nat:{grain:{type:'paper', amt:22, blend:'multiply'}, jitter:{amt:1, color:2, width:10}}}],
+       adjust:{sat:35, con:15}}},
+    {id:'25-freehand-knot', title:'Freehand Knot', engineName:'Weave / Knot Diagram', paletteName:'Ink & Paper',
+     desc:'Eight interlaced circles from the Knot diagram, redrawn as if by hand. Humanize at full wobble bends every perfect arc and lets the pen pressure come and go, an S-curve sharpens the ink, and paper grain finishes the sheet.',
+     spec:{engine:'weave_knot', palette:'ink', bg:'#f4efe4', w:1200, h:1200, seed:2400,
+       params:{wk_n:8, wk_c:6, wk_w:5, wk_t:'knot'},
+       post:[{hum:{amt:100, wob:100, pre:70, edg:60, ink:70, dri:20, pap:12}},
+             {curves:[['rgb','contrast']]},
+             {nat:{grain:{type:'paper', amt:22, blend:'multiply'}}}]}},
+    {id:'26-riso-braid', title:'Riso Braid', engineName:'Weave / Knot Diagram', paletteName:'Anime',
+     desc:'Seven braided strands in pink, violet and teal, printed like a risograph. Humanize roughens the strokes, and Naturalize’s multi-pass lays three offset impressions in multiply, the misregistration of a hand-fed press, under a film grain.',
+     spec:{engine:'weave_knot', palette:'anime', bg:'#f6efe0', w:1200, h:1200, seed:2406,
+       params:{wk_n:7, wk_c:5, wk_w:8, wk_t:'braid'},
+       post:[{hum:{amt:70, wob:55, pre:40, edg:50, ink:30, dri:25, pap:8}},
+             {curves:[['rgb','contrast']]},
+             {nat:{multi:{passes:3, blend:'multiply', opacity:45, seedDrift:50, scaleDrift:0, rotDrift:0},
+                   grain:{type:'film', amt:35}}}]}},
+    {id:'27-graphite-triangles', title:'Graphite Triangles', engineName:'Delaunay Triangulation', paletteName:'Ghost',
+     desc:'A Delaunay triangulation of 140 points, shaded in graphite. Humanize at high pressure and edge roughness turns ruled edges into pencil strokes, Curves darkens the mid-tones, paper grain and jitter add tooth, and Image Adjustments drains the last of the colour.',
+     spec:{engine:'delaunay', palette:'ghost', bg:'#f2efe8', w:1200, h:1200, seed:2309,
+       params:{dl_n:140, dl_s:'triangles', dl_w:1.2},
+       post:[{hum:{amt:85, wob:60, pre:95, edg:95, ink:60, dri:0, pap:12}},
+             {curves:[['rgb','darken']]},
+             {nat:{grain:{type:'paper', amt:25, blend:'multiply'}, jitter:{amt:2, color:0, width:20}}}],
+       adjust:{sat:-100}}},
+    {id:'28-cross-processed', title:'Cross-Processed', engineName:'Domain-Warped Noise', paletteName:'Aurora',
+     desc:'Domain-warped noise in Aurora colours, treated like slide film developed in the wrong chemistry. The Cross-Process curve pulls the channels apart, Humanize lets the colours drift, colour film grain sits on top, and Image Adjustments warms the print and lifts its shadows.',
+     spec:{engine:'domain_warp', palette:'aurora', bg:'#010a0e', w:1200, h:1200, seed:2409,
+       params:{dw_o:4, dw_s:3, dw_r:3, dw_sc:5},
+       atmosphere:{on:true, vig:{str:45, soft:70, col:'#2a1a10'}},
+       post:[{curves:[['rgb','crossprocess']]},
+             {hum:{amt:60, wob:40, pre:30, edg:30, ink:20, dri:60, pap:12}},
+             {nat:{grain:{type:'film', amt:35, mono:false}}}],
+       adjust:{tmp:25, sat:-20, shd:45, con:-15}}},
+    {id:'29-etched-field-lines', title:'Etched Field Lines', engineName:'Magnetic Field Lines', paletteName:'Ink & Paper',
+     desc:'Field lines around six magnetic poles, printed like an etching. Humanize gives the lines the burr of a bitten plate and pools ink at the poles, then an S-curve, linen grain and a warm, desaturating Image Adjustment finish the print.',
+     spec:{engine:'magnetic_field', palette:'ink', bg:'#f1e8d4', w:1200, h:1200, seed:2400,
+       params:{mf_n:6, mf_l:22, mf_s:4, mf_w:1.4},
+       post:[{hum:{amt:75, wob:30, pre:80, edg:90, ink:80, dri:5, pap:10}},
+             {curves:[['rgb','contrast']]},
+             {nat:{grain:{type:'linen', amt:25, blend:'multiply'}}}],
+       adjust:{tmp:30, sat:-20}}},
+    {id:'30-sumi-e-branches', title:'Sumi-e Branches', engineName:'Morphogenesis · Vascular Branching', paletteName:'Ink & Paper',
+     desc:'Three trees from Morphogenesis’ vascular branching, brushed in ink. Humanize at almost full ink pooling and pressure swells the trunks and frays the twigs like a loaded brush, and paper grain with desaturation leaves black ink on rice paper.',
+     spec:{tool:'morph', mode:'Vascular Branching', palette:'ink', bg:'#f2ece0', w:1400, h:788, seed:2414,
+       sliders:{'morph-p1':30, 'morph-p2':6, 'morph-p3':72, 'morph-p4':30, 'morph-p5':3},
+       post:[{hum:{amt:90, wob:60, pre:85, edg:70, ink:95, dri:10, pap:15}},
+             {nat:{grain:{type:'paper', amt:25, blend:'multiply'}}}],
+       adjust:{sat:-60, con:15}}}
   ];
 
   /* How Recreate drives each Experimental Tool: `list` is the row list
@@ -140,7 +240,7 @@
     pp:    {label:'Probability Painting',               list:'pp-expr-list',  clickRenders:true}
   };
 
-  var overlay, modal, grid, lb, lbImg, lbTitle, lbMeta, lbDesc, lbCount, lbDl;
+  var overlay, modal, grid, lb, lbImg, lbTitle, lbMeta, lbRecipe, lbDesc, lbCount, lbDl;
   var current = -1, built = false, touchX = null;
 
   function esc(s){
@@ -149,11 +249,45 @@
     });
   }
 
-  function groupOf(ex){ return ex.spec.tool ? 'Experimental Tools' : 'Engines'; }
+  var GROUPS = ['Engines', 'Experimental Tools', 'Humanize & Filters'];
+
+  function groupOf(ex){
+    return ex.spec.post ? 'Humanize & Filters' : ex.spec.tool ? 'Experimental Tools' : 'Engines';
+  }
 
   function metaLine(ex){
     var s = ex.spec;
     return ex.engineName + ' · ' + ex.paletteName + ' · ' + s.w + ' × ' + s.h + ' · seed ' + s.seed;
+  }
+
+  /* Plain-language summary of a filtered piece's finishing steps. */
+  var CURVE_NAMES = {contrast:'S-Curve', brighten:'Brighten', darken:'Darken', invert:'Invert', crossprocess:'Cross-Process'};
+  var CHAN_NAMES  = {rgb:'', r:' red', g:' green', b:' blue'};
+  var GRAIN_NAMES = {film:'film', paper:'paper-fibre', canvas:'canvas-weave', sand:'sandstone', linen:'linen'};
+  var ADJ_NAMES   = {bri:'brightness', con:'contrast', sat:'saturation', exp:'exposure',
+                     hil:'highlights', shd:'shadows', tmp:'temperature', tnt:'tint'};
+  function signed(v){ return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
+  function recipeLine(ex){
+    var s = ex.spec;
+    if(!s.post) return '';
+    var out = s.post.map(function(step){
+      if(step.hum) return 'Humanize ' + (step.hum.amt != null ? step.hum.amt : HUM_DEFAULTS.amt) + '%';
+      if(step.curves) return 'Curves: ' + step.curves.map(function(c){
+        return CURVE_NAMES[c[1]] + (c[1] === 'crossprocess' ? '' : CHAN_NAMES[c[0]]);
+      }).join(', ');
+      if(step.nat){
+        var n = step.nat, p = [];
+        if(n.grain)  p.push(GRAIN_NAMES[n.grain.type || 'film'] + ' grain ' + (n.grain.amt || NAT_DEFAULTS.grainAmt) + '%');
+        if(n.jitter) p.push('jitter ' + (n.jitter.amt != null ? n.jitter.amt : NAT_DEFAULTS.jitterAmt) + ' px');
+        if(n.multi)  p.push((n.multi.passes || NAT_DEFAULTS.multiPasses) + '-pass ' + (n.multi.blend || NAT_DEFAULTS.multiBlend));
+        return 'Naturalize: ' + p.join(', ');
+      }
+      return '';
+    });
+    if(s.adjust) out.push('Adjust: ' + Object.keys(s.adjust).map(function(k){
+      return ADJ_NAMES[k] + ' ' + signed(s.adjust[k]);
+    }).join(', '));
+    return out.filter(Boolean).join('  →  ');
   }
 
   function build(){
@@ -173,7 +307,7 @@
       '<div class="ex-header">' +
         '<div class="ex-heading">' +
           '<div class="ex-title">&#10022; Examples</div>' +
-          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines and its Experimental Tools. Open any piece to see how it was made, or rebuild it live.</div>' +
+          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools and its Humanize and finishing filters. Open any piece to see how it was made, or rebuild it live.</div>' +
         '</div>' +
         '<button class="ex-close" id="examples-close" aria-label="Close examples">&#10005;</button>' +
       '</div>' +
@@ -181,7 +315,7 @@
     document.body.appendChild(modal);
     var body = modal.querySelector('#examples-body');
     var grids = {};
-    ['Engines', 'Experimental Tools'].forEach(function(name){
+    GROUPS.forEach(function(name){
       var count = EXAMPLES.filter(function(ex){ return groupOf(ex) === name; }).length;
       if(!count) return;
       var h = document.createElement('div');
@@ -225,6 +359,7 @@
           '<span class="ex-lb-count" id="ex-lb-count"></span>' +
         '</div>' +
         '<div class="ex-lb-meta" id="ex-lb-meta"></div>' +
+        '<div class="ex-lb-recipe" id="ex-lb-recipe"></div>' +
         '<div class="ex-lb-desc" id="ex-lb-desc"></div>' +
         '<div class="ex-lb-actions">' +
           '<button class="ex-btn ex-btn-primary" id="ex-lb-recreate">&#8635; Recreate in NeoLeo</button>' +
@@ -235,6 +370,7 @@
     lbImg   = lb.querySelector('#ex-lb-img');
     lbTitle = lb.querySelector('#ex-lb-title');
     lbMeta  = lb.querySelector('#ex-lb-meta');
+    lbRecipe = lb.querySelector('#ex-lb-recipe');
     lbDesc  = lb.querySelector('#ex-lb-desc');
     lbCount = lb.querySelector('#ex-lb-count');
     lbDl    = lb.querySelector('#ex-lb-download');
@@ -286,6 +422,9 @@
     lbTitle.textContent = ex.title;
     lbCount.textContent = (current + 1) + ' / ' + EXAMPLES.length;
     lbMeta.textContent = metaLine(ex);
+    var recipe = recipeLine(ex);
+    lbRecipe.textContent = recipe;
+    lbRecipe.style.display = recipe ? '' : 'none';
     lbDesc.textContent = ex.desc;
     lbDl.href = DIR + ex.id + '.jpg';
     lbDl.setAttribute('download', 'NeoLeo-' + ex.title.replace(/[^a-z0-9]+/gi, '-') + '.jpg');
@@ -319,9 +458,20 @@
     if(typeof window._layersCompositeFn === 'function') window._layersCompositeFn();
   }
 
+  function byId(id){ return document.getElementById(id); }
+
+  /* Image Adjustments is a live filter on the whole stage; clear it so
+     one left over from the user's own work doesn't tint a recreation. */
+  function resetAdjust(){
+    if(typeof window._adjReset === 'function') window._adjReset();
+  }
+
+  /* Resolves true once the piece is on the canvas, false if it could
+     not be rebuilt (the reason is already on the status line). */
   function recreate(ex){
-    if(ex.spec.tool) recreateExperimental(ex);
-    else recreateEngine(ex);
+    if(ex.spec.post) return recreateFiltered(ex);
+    if(ex.spec.tool) return recreateExperimental(ex);
+    return recreateEngine(ex);
   }
 
   /* Experimental Tools draw on the drawing layer over a plain background.
@@ -340,10 +490,11 @@
                 (!T.api || window[T.api]) && (!T.list || document.getElementById(T.list));
     if(!ready){
       if(window.setI) window.setI('Recreate unavailable — the ' + (T ? T.label : s.tool) + ' tool did not load');
-      return;
+      return false;
     }
     close();
     if(typeof window.genUndoPush === 'function') window.genUndoPush();
+    resetAdjust();
     window._showcaseBatchRunning = true;
     try{
       if(typeof window._setCanvasSize === 'function') window._setCanvasSize(s.w, s.h);
@@ -389,25 +540,44 @@
       }
       if(window.setI) window.setI('Recreated example: ' + ex.title + ' — adjust it under Experimental Tools › ' + T.label +
         (s.tool === 'pp' ? ' (Probability Painting stays active for your brush)' : ''));
+      return true;
     } catch(err){
       if(window.setI) window.setI('Recreate failed: ' + err.message);
+      return false;
     } finally {
       window._showcaseBatchRunning = false;
     }
   }
 
+  /* generate() does nothing while the Experimental Tools panel is open. */
+  function closeExpPanel(){
+    var body = byId('exp-body');
+    if(!body || !body.classList.contains('open')) return;
+    var x = byId('exp-panel-close');
+    if(x) x.click(); else body.classList.remove('open');
+  }
+
+  /* generate() renders on a timer and holds the CREATE button at
+     "CREATING…" until the frame (lighting and atmosphere included) is done. */
+  async function waitRender(){
+    var btn = byId('gbtn'), t0 = Date.now();
+    while(btn && /CREATING/.test(btn.textContent) && Date.now() - t0 < 60000) await sleep(80);
+  }
+
   /* Rebuild an engine example from its stored settings. The bg-change
      re-render is suppressed while settings are applied, then a single
      generate() renders with the stored seed. */
-  function recreateEngine(ex){
+  async function recreateEngine(ex){
     var s = ex.spec;
     if(typeof window._aiApply !== 'function' || typeof window.generate !== 'function'){
       if(window.setI) window.setI('Recreate unavailable — the AI command module did not load');
-      return;
+      return false;
     }
     close();
+    closeExpPanel();
     if(typeof window.genUndoPush === 'function') window.genUndoPush();
     clearDrawingLayer();
+    resetAdjust();
     window._showcaseBatchRunning = true;
     try{
       if(typeof window._setCanvasSize === 'function') window._setCanvasSize(s.w, s.h);
@@ -434,6 +604,171 @@
     window.generate();
     if(typeof window._focusOnParams === 'function') window._focusOnParams();
     if(window.setI) window.setI('Recreated example: ' + ex.title);
+    await waitRender();
+    return true;
+  }
+
+  /* ── Humanize & Filters ──────────────────────────────────────────
+     A filtered piece is rendered as above, then finished by driving the
+     real Humanize, Curves and Naturalize controls in the order its
+     `post` list gives, each committed with its own Apply (so each is a
+     separate undo step), and Image Adjustments set last. */
+
+  async function until(test, ms){
+    var t0 = Date.now();
+    while(!test()){
+      if(Date.now() - t0 > (ms || 30000)) throw new Error('a filter did not finish');
+      await sleep(40);
+    }
+  }
+
+  /* Humanize, Naturalize and atmosphere grain all draw on Math.random.
+     While a filtered piece is rebuilt it is swapped for a seeded
+     generator (mulberry32) so the grain falls the same way every time;
+     the returned function puts the original back. */
+  function seedMathRandom(n){
+    var orig = Math.random, a = (n >>> 0) || 1;
+    Math.random = function(){
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    return function(){ Math.random = orig; };
+  }
+
+  /* Setting the sliders and sending one input event is exactly what a
+     drag does: Humanize flattens every layer onto the canvas, previews
+     on a short timer, and Apply commits that preview. */
+  async function stepHumanize(h){
+    var v = merge(HUM_DEFAULTS, h);
+    if(!v.amt) return;
+    window._humEnsureBuilt();
+    Object.keys(HUM_DEFAULTS).forEach(function(k){
+      var el = byId('hum-' + k), vl = byId('hum-' + k + '-v');
+      if(el) el.value = v[k];
+      if(vl) vl.textContent = v[k] + '%';
+    });
+    var si = byId('si');
+    si.textContent = '';
+    byId('hum-amt').dispatchEvent(new Event('input', {bubbles:true}));
+    await until(function(){ return /^Humanize preview/.test(si.textContent); }, 60000);
+    byId('hum-apply-btn').click();
+  }
+
+  /* Each [channel, preset] pair is a channel pick plus a preset click;
+     presets on different channels stack, as they do by hand. */
+  async function stepCurves(list){
+    window._curvesEnsureBuilt();
+    byId('cv-reset').click();
+    var io = byId('cv-io'), sel = byId('cv-channel');
+    io.textContent = '';
+    list.forEach(function(c){
+      sel.value = c[0];
+      sel.dispatchEvent(new Event('change'));
+      var b = document.querySelector('.cv-preset[data-preset="' + c[1] + '"]');
+      if(!b) throw new Error('Curves preset "' + c[1] + '" not found');
+      b.click();
+    });
+    await until(function(){ return io.textContent === 'Preview active'; });
+    byId('cv-apply').click();
+    sel.value = 'rgb';
+    sel.dispatchEvent(new Event('change'));
+  }
+
+  var NAT_SLIDERS = [
+    ['grainAmt','nat-grain-amt','nat-grain-v','%'], ['grainSize','nat-grain-sz','nat-grain-sz-v','×'],
+    ['jitterAmt','nat-jit-amt','nat-jit-v',' px'], ['jitterColor','nat-jit-col','nat-jit-col-v','%'],
+    ['jitterWidth','nat-jit-wid','nat-jit-wid-v','%'], ['multiPasses','nat-mp-n','nat-mp-v',''],
+    ['multiOpacity','nat-mp-op','nat-mp-op-v','%'], ['multiSeedDrift','nat-mp-sd','nat-mp-sd-v',''],
+    ['multiScaleDrift','nat-mp-sc','nat-mp-sc-v','%'], ['multiRotDrift','nat-mp-rot','nat-mp-rot-v','°']
+  ];
+  var NAT_TOGGLES = [['grainOn','nat-grain-btn','Grain'], ['jitterOn','nat-jitter-btn','Jitter'], ['multiOn','nat-multi-btn','Multi-Pass']];
+
+  /* Mirror Naturalize's state into its panel, as its own controls would. */
+  function syncNaturalizePanel(NAT){
+    NAT_SLIDERS.forEach(function(u){
+      var el = byId(u[1]), vl = byId(u[2]);
+      if(el) el.value = NAT[u[0]];
+      if(vl) vl.textContent = NAT[u[0]] + u[3];
+    });
+    [['grainType','nat-grain-type'], ['grainBlend','nat-grain-blend'], ['multiBlend','nat-mp-blend']].forEach(function(u){
+      var el = byId(u[1]);
+      if(el) el.value = NAT[u[0]];
+    });
+    var mono = byId('nat-grain-mono');
+    if(mono) mono.checked = NAT.grainMono;
+    NAT_TOGGLES.forEach(function(u){
+      var b = byId(u[1]), on = NAT[u[0]];
+      if(!b) return;
+      b.textContent = on ? '✓ ' + u[2] + ' ON' : 'Enable';
+      b.style.background = on ? 'rgba(64,200,160,0.15)' : 'none';
+      b.style.borderColor = on ? '#40c8a0' : 'rgba(255,255,255,0.2)';
+    });
+  }
+
+  /* Snapshot the canvas with every effect off, switch on the requested
+     ones, render them from that snapshot and Apply. */
+  function stepNaturalize(n){
+    var NAT = window._NAT;
+    Object.keys(NAT_DEFAULTS).forEach(function(k){ NAT[k] = NAT_DEFAULTS[k]; });
+    NAT.grainOn = NAT.jitterOn = NAT.multiOn = false;
+    window._natRecapture();
+    function take(group, prefix){
+      if(!group) return false;
+      Object.keys(group).forEach(function(k){
+        NAT[prefix + k.charAt(0).toUpperCase() + k.slice(1)] = group[k];
+      });
+      return true;
+    }
+    NAT.grainOn  = take(n.grain, 'grain');
+    NAT.jitterOn = take(n.jitter, 'jitter');
+    NAT.multiOn  = take(n.multi, 'multi');
+    syncNaturalizePanel(NAT);
+    window._natApplyEffects();
+    byId('nat-apply').click();
+    /* The effects are baked in now. Switch them off so they don't
+       re-apply themselves to the user's next render, as a live
+       Naturalize would; the panel keeps the piece's settings. */
+    NAT.grainOn = NAT.jitterOn = NAT.multiOn = false;
+    syncNaturalizePanel(NAT);
+  }
+
+  async function recreateFiltered(ex){
+    var s = ex.spec;
+    var ready = typeof window._humEnsureBuilt === 'function' && typeof window._humSeedNoise === 'function' &&
+                typeof window._curvesEnsureBuilt === 'function' && window._NAT &&
+                typeof window._natRecapture === 'function' && typeof window._natApplyEffects === 'function' &&
+                typeof window._aiApply === 'function';
+    if(!ready){
+      if(window.setI) window.setI('Recreate unavailable — the Humanize or filter tools did not load');
+      return false;
+    }
+    /* Close the tool panels first: each reverts an unapplied preview. */
+    if(typeof window._humClose === 'function') window._humClose();
+    if(typeof window._curvesClose === 'function') window._curvesClose();
+    var rand = s.rand != null ? s.rand : s.seed;
+    var restoreRandom = seedMathRandom(rand);
+    try{
+      var ok = s.tool ? await recreateExperimental(ex) : await recreateEngine(ex);
+      if(!ok) return false;
+      window._humSeedNoise(rand);
+      for(var i = 0; i < s.post.length; i++){
+        var step = s.post[i];
+        if(step.hum) await stepHumanize(step.hum);
+        else if(step.curves) await stepCurves(step.curves);
+        else if(step.nat) stepNaturalize(step.nat);
+      }
+      if(s.adjust) window._aiApply({imageAdjust: s.adjust});
+      if(window.setI) window.setI('Recreated example: ' + ex.title +
+        ' — its settings are left in the Humanize, Curves, Naturalize and Image Adjustments controls');
+      return true;
+    } catch(err){
+      if(window.setI) window.setI('Recreate failed: ' + err.message);
+      return false;
+    } finally {
+      restoreRandom();
+    }
   }
 
   document.addEventListener('keydown', function(e){
@@ -455,6 +790,9 @@
     open: open,
     close: close,
     openItem: function(i){ open(); openLightbox(i); },
-    list: function(){ return EXAMPLES.map(function(e){ return {id:e.id, title:e.title, spec:e.spec}; }); }
+    list: function(){ return EXAMPLES.map(function(e){ return {id:e.id, title:e.title, spec:e.spec}; }); },
+    /* Rebuild a gallery piece (by index) or any {title, spec} object;
+       resolves true when it is on the canvas. */
+    recreate: function(x){ return recreate(typeof x === 'number' ? EXAMPLES[x] : x); }
   };
 })();

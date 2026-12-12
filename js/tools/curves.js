@@ -465,4 +465,9 @@ openCurvesPanel=function(){
   _origOpenCV();
 };
 
+/* Scripted use (the Examples gallery's Recreate): build the panel DOM
+   without opening it, and close it, reverting any unapplied preview. */
+window._curvesEnsureBuilt=function(){ buildCurvesPanel(); };
+window._curvesClose=function(){ closeCurvesPanel(); };
+
 })();
