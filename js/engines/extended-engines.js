@@ -6,7 +6,8 @@
 function gravity_wells(W,H,p){
   const nw=gp('gw_n'),np=gp('gw_p'),G=gp('gw_g'),spd=gp('gw_s'),tr=gp('gw_t');
   ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
-  const wells=Array.from({length:nw},(_,i)=>({x:rr(W*.12,W*.88),y:rr(H*.12,H*.88),m:rr(0.6,2.2)}));
+  const _np=window._natPlace&&window._natPlace(nw,W*.76,H*.76),_ns=window._natSizeOn&&window._natSizeOn(); /* Nature Lab statistics */
+  const wells=Array.from({length:nw},(_,i)=>({x:_np?W*.12+_np[i][0]:rr(W*.12,W*.88),y:_np?H*.12+_np[i][1]:rr(H*.12,H*.88),m:_ns?Math.min(4,window._natSize(1.4)):rr(0.6,2.2)}));
   const STEPS=160;
   for(let i=0;i<np;i++){
     let x=rng()*W,y=rng()*H,vx=(rng()-.5)*spd,vy=(rng()-.5)*spd;
@@ -171,7 +172,8 @@ function sand_drift(W,H,p){
 function voronoi(W,H,p){
   const n=gp('vo_n'),ew=gp('vo_e'),style=gp('vo_s');
   ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
-  const sites=Array.from({length:n},(_,i)=>({x:rng()*W,y:rng()*H,c:i/n}));
+  const _np=window._natPlace&&window._natPlace(n,W,H); /* Nature Lab placement (null = original) */
+  const sites=_np?_np.map((q,i)=>({x:q[0],y:q[1],c:i/n})):Array.from({length:n},(_,i)=>({x:rng()*W,y:rng()*H,c:i/n}));
   const step=Math.max(1,Math.round(Math.sqrt(W*H/40000)));
   const img=ctx.createImageData(W,H);
   for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
@@ -621,7 +623,8 @@ function force_graph(W,H,p){
 function mst(W,H,p){
   const n=gp('ms_n'),lw=gp('ms_w'),showPts=gp('ms_d');
   ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
-  const pts=Array.from({length:n},(_,i)=>({x:rng()*W,y:rng()*H,c:i/n}));
+  const _np=window._natPlace&&window._natPlace(n,W,H); /* Nature Lab placement (null = original) */
+  const pts=_np?_np.map((q,i)=>({x:q[0],y:q[1],c:i/n})):Array.from({length:n},(_,i)=>({x:rng()*W,y:rng()*H,c:i/n}));
   const edges=[];
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;edges.push({i,j,d:Math.sqrt(dx*dx+dy*dy)});}
   edges.sort((a,b)=>a.d-b.d);
@@ -637,7 +640,8 @@ function mst(W,H,p){
 function delaunay(W,H,p){
   const n=gp('dl_n'),style=gp('dl_s'),lw=gp('dl_w');
   ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
-  const pts=Array.from({length:n},(_,i)=>({x:rng()*W,y:rng()*H}));
+  const _np=window._natPlace&&window._natPlace(n,W,H); /* Nature Lab placement (null = original) */
+  const pts=_np?_np.map(q=>({x:q[0],y:q[1]})):Array.from({length:n},(_,i)=>({x:rng()*W,y:rng()*H}));
   pts.push({x:-W,y:-H},{x:3*W,y:-H},{x:W/2,y:3*H});
   const tris=bowyer_watson(pts);
   tris.forEach((tri,ti)=>{

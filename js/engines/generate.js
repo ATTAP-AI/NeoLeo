@@ -56,6 +56,9 @@ function generate(){
   setPr(5);
   _renderPopup.show();
   setTimeout(()=>{
+    /* Nature Lab: statistics and hand dynamics wrap the engine render */
+    var _nlUnwrap=null;
+    try{ if(window._natureLab)_nlUnwrap=window._natureLab.beforeEngine(ctx); }catch(er){console.error(er);}
     try{
       /* If image is loaded and engine-on-image is enabled, pre-draw it before engine */
       if(uploadedImg&&uploadedEngOn){
@@ -75,8 +78,11 @@ function generate(){
         ctx.save();ctx.globalAlpha=uploadedEngOp;ENGINES[eng](W,H,p);ctx.restore();
       }
     }catch(er){setI('error: '+er.message);console.error(er);}
+    finally{ if(_nlUnwrap){ try{_nlUnwrap();}catch(er){console.error(er);} } }
     /* Image Signal: apply density modulation to engine output */
     if(window._IS&&window._IS.active)window._IS.applyToEngine(ctx,W,H);
+    /* Nature Lab: optional Finish stack after every Create */
+    try{ if(window._natureLab)window._natureLab.afterEngine(ctx,W,H); }catch(er){console.error(er);}
     renderLighting();renderAtmosphere();
     setPr(100);
     if(typeof _histPush==='function')_histPush();

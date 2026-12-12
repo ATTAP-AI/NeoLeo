@@ -55,7 +55,8 @@ function space_colonization(W,H,p){
   const nA=gp('sc_na'),nN=gp('sc_nn'),kI=gp('sc_ki'),kR=gp('sc_kr'),lw=gp('sc_lw'),maxB=gp('sc_mb');
   ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
   /* Random attractors (nutrient sources) */
-  const attrs=Array.from({length:nA},()=>({x:rr(W*.05,W*.95),y:rr(H*.05,H*.85),active:true}));
+  const _np=window._natPlace&&window._natPlace(nA,W*.9,H*.8); /* Nature Lab placement (null = original) */
+  const attrs=_np?_np.map(q=>({x:W*.05+q[0],y:H*.05+q[1],active:true})):Array.from({length:nA},()=>({x:rr(W*.05,W*.95),y:rr(H*.05,H*.85),active:true}));
   /* Root node at bottom center */
   const nodes=[{x:W/2+rr(-W*.1,W*.1),y:H*.9,px:-1,depth:0}];
   const MAX_STEPS=200;
@@ -209,9 +210,11 @@ function cell_growth(W,H,p){
   const nC=gp('cg2_n'),iters=gp('cg2_it'),press=gp('cg2_pr'),style=gp('cg2_st');
   ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
   /* Start with a cluster of cells, each a circle */
+  const _m=Math.min(W,H),_np=window._natPlace&&window._natPlace(nC,_m*.34,_m*.34),_ns=window._natSizeOn&&window._natSizeOn(); /* Nature Lab statistics */
   const cells=Array.from({length:nC},(_,i)=>{
+    if(_np)return{x:W/2-_m*.17+_np[i][0],y:H/2-_m*.17+_np[i][1],r:_ns?Math.max(3,Math.min(48,window._natSize(14))):8+rng()*12,t:i/nC};
     const a=i/nC*Math.PI*2,d=rng()*Math.min(W,H)*.15;
-    return{x:W/2+Math.cos(a)*d,y:H/2+Math.sin(a)*d,r:8+rng()*12,t:i/nC};
+    return{x:W/2+Math.cos(a)*d,y:H/2+Math.sin(a)*d,r:_ns?Math.max(3,Math.min(48,window._natSize(14))):8+rng()*12,t:i/nC};
   });
   /* Push cells apart (pressure) and let them divide */
   for(let it=0;it<iters;it++){
@@ -306,9 +309,10 @@ function diatom(W,H,p){
   const cells=Math.min(count,12);
   const grid=Math.ceil(Math.sqrt(cells));
   const cw2=W/grid,ch2=H/grid;
+  const _np=window._natPlace&&window._natPlace(cells,W*.8,H*.8),_ns=window._natSizeOn&&window._natSizeOn(); /* Nature Lab statistics */
   for(let ci=0;ci<cells;ci++){
-    const gx=(ci%grid+.5)*cw2,gy=(Math.floor(ci/grid)+.5)*ch2;
-    const maxR=Math.min(cw2,ch2)*.44;
+    const gx=_np?W*.1+_np[ci][0]:(ci%grid+.5)*cw2,gy=_np?H*.1+_np[ci][1]:(Math.floor(ci/grid)+.5)*ch2;
+    const maxR=_ns?Math.min(Math.min(cw2,ch2)*.7,window._natSize(Math.min(cw2,ch2)*.36)):Math.min(cw2,ch2)*.44;
     const rot=rng()*Math.PI*2;
     /* Draw concentric rings with noise displacement */
     for(let ri2=0;ri2<rings;ri2++){

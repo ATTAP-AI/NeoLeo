@@ -159,6 +159,9 @@
   <button class="tbtn fx" id="atool" data-t="atmo" data-tip-name="Atmosphere" data-tip-key="&#8679;A" data-tip-desc="Vignette, fog/haze, film grain, color grade (temp, sat, contrast, brightness), chromatic aberration.">&#8779;</button>
   <div class="tsep fx"></div>
   <button class="tbtn fx" id="laytool" data-t="layers" data-tip-name="Layers" data-tip-key="&#8679;Y" data-tip-desc="Add, rename, reorder, blend and toggle visibility of drawing layers.">&#8862;</button>
+  <div class="tsep fx"></div>
+  <button class="tbtn fx" id="nltool" data-tip-name="Nature Lab" data-tip-key="" data-tip-desc="Natural finishes (wet media, ink diffusion, brush strokes, surface light, lens optics), hand-drawn strokes, nature's statistics and colour from physics. Every part switches on and off for comparison.">&#10048;</button>
+  <button class="tbtn fx" id="refimgtool" data-tip-name="Reference Images" data-tip-key="" data-tip-desc="Search public-domain and CC0 collections (museums, NASA, Earth imagery) and bring an image in as a reference, with its credit recorded.">&#10697;</button>
 </div>
 
 <div id="upload-panel">
@@ -577,7 +580,7 @@
     <button class="eng" data-e="interference">04 &#8212; Wave Interference</button>
     <button class="eng" data-e="growth">05 &#8212; Differential Growth</button>
     <button class="eng" data-e="lissajous">06 &#8212; Lissajous Mesh</button>
-    <button id="more-engines-btn">&#9660; More Engines (43)</button>
+    <button id="more-engines-btn">&#9660; More Engines (49)</button>
     <div id="eng-current-label" style="font-size:12px;color:var(--acc);letter-spacing:.1em;padding:3px 0 2px;opacity:0.8;display:none;">&#9654; <span id="eng-current-name">Flow Field</span></div>
     <div id="more-engines-list">
       <div class="eng-cat organic">&#9672; Organic &amp; Biological</div>
@@ -633,6 +636,13 @@
       <button class="eng" data-e="wfc">48 &#8212; Waveform Collapse</button>
       <div class="eng-cat">&#9672; Figure &amp; Anatomy</div>
       <button class="eng" data-e="anatomy" title="Parametric anatomical mannequin (data, not images)">49 &#8212; Anatomy</button>
+      <div class="eng-cat organic">&#10048; Nature Physics</div>
+      <button class="eng" data-e="fluid_ink" title="Ink, smoke and marbling moved by a simulated fluid (Stam's stable fluids)">50 &#8212; Fluid Ink</button>
+      <button class="eng" data-e="crack_network" title="Shrinkage cracks of drying mud, glaze and bark">51 &#8212; Drying Cracks</button>
+      <button class="eng" data-e="frost" title="Frost and dendrites from a phase-field model of freezing (Kobayashi)">52 &#8212; Frost / Dendrites</button>
+      <button class="eng" data-e="lenia" title="Lenia: smooth, organism-like cellular automata">53 &#8212; Lenia</button>
+      <button class="eng" data-e="turing_ms" title="Turing patterns competing at several scales at once (McCabe)">54 &#8212; Multi-scale Turing</button>
+      <button class="eng" data-e="weathering" title="Rust, patina and lichen grown by simulated weather">55 &#8212; Weathering</button>
     </div>
     <div id="psec" style="padding:4px 2px;border-top:1px solid var(--brd);margin-top:6px;"></div>
   </div>
@@ -1560,6 +1570,6 @@
   #gallery-btn:hover{background:#6e40a0 !important;}
 </style>
 
-<script src="js/main.js?v=13"></script>
+<script src="js/main.js?v=14"></script>
 </body>
 </html>

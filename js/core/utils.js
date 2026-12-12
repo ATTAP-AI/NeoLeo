@@ -15,7 +15,11 @@ const rp=a=>a[ri(0,a.length-1)];
 const vn=(x,y,sd)=>{const xi=x|0,yi=y|0,xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const h=(a,b)=>{let n=(a*1619+b*31337+sd*6971)^(a*b*1543);n=((n>>8)^n)*1103515245+12345;return((n>>16)&0x7fff)/32767;};return h(xi,yi)*(1-u)*(1-v)+h(xi+1,yi)*u*(1-v)+h(xi,yi+1)*(1-u)*v+h(xi+1,yi+1)*u*v;};
 
 /* ── Fractal Brownian Motion ── */
-const fbm=(x,y,sd)=>{let v=0,a=.5,f=1,m=0;for(let i=0;i<5;i++){v+=vn(x*f,y*f,sd+i*100)*a;m+=a;a*=.5;f*=2;}return v/m;};
+const _fbmClassic=(x,y,sd)=>{let v=0,a=.5,f=1,m=0;for(let i=0;i<5;i++){v+=vn(x*f,y*f,sd+i*100)*a;m+=a;a*=.5;f*=2;}return v/m;};
+/* The Nature Lab can swap in 1/f noise; with no override this is the classic fbm. */
+let _fbmImpl=null;
+const fbm=(x,y,sd)=>_fbmImpl?_fbmImpl(x,y,sd):_fbmClassic(x,y,sd);
+window._setFbmImpl=f=>{_fbmImpl=typeof f==='function'?f:null;};
 
 /* ── Color / math helpers ── */
 const lerp=(a,b,t)=>a+(b-a)*t;

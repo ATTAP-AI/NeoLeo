@@ -280,7 +280,82 @@
        params:{mw_t:'wood', mw_sc:6, mw_tw:8, mw_r:2},
        post:[{nat:{multi:{passes:3, blend:'soft-light', opacity:50, seedDrift:30, scaleDrift:2, rotDrift:1},
                    jitter:{amt:3, color:4, width:25},
-                   grain:{type:'sand', amt:35, size:2, blend:'multiply'}}}]}}
+                   grain:{type:'sand', amt:35, size:2, blend:'multiply'}}}]}},
+
+    /* ── Nature Lab ─────────────────────────────────────────────
+       spec.nature configures the Nature Lab before the render (colour
+       from physics, statistics, hand dynamics) and lists the Finish
+       effects run after it. Everything is seeded (fxSeed). */
+    {id:'41-ink-river', title:'Ink River', engineName:'Flow Field', paletteName:'Ink & Paper',
+     desc:'Flow Field lines steered by 1/f noise, the spectrum natural scenes have, so the currents bend at every scale. Hand dynamics redraws each line with the speed of a moving brush: quick strokes thin out, slow ends pool ink. Ink Diffusion then lets the sumi ink bleed along the paper fibres.',
+     spec:{engine:'flowfield', palette:'ink', bg:'#f3ecdc', w:1200, h:1200, seed:4111,
+       params:{fp:700, fl:420, fs:6, fv:2, fw:2.6, fa:60, fc:0.4},
+       nature:{fxSeed:21, stats:{noise:{on:true, beta:3.6, octaves:7, roughVar:0.3}},
+         hand:{q:{press:70, taper:85, taperLen:60, ink:35, tremor:0.4, drift:4, subLen:220}},
+         fx:{ink:{q:{tone:'sumi black', spread:10, fib:70, rim:50, strength:75}},
+             optics:{q:{dof:0, ca:0, hal:0, vig:20, shot:10, read:5}}}}}},
+    {id:'42-oil-on-marble', title:'Oil on Marble', engineName:'Marble / Wood', paletteName:'Earth Tones',
+     desc:'Marble veins grown from 1/f noise, repainted by the Painterly effect in curved brush strokes that follow the veins, coarse brushes first and fine ones only where detail needs them. Surface Relief Lighting then reads the paint as a surface, so every stroke catches the light like impasto.',
+     spec:{engine:'marble_wood', palette:'earth', bg:'#100c08', w:1200, h:1200, seed:4117,
+       params:{mw_t:'marble', mw_sc:5, mw_tw:9, mw_r:1},
+       nature:{fxSeed:27, stats:{noise:{on:true, beta:3.2, roughVar:0.5}},
+         fx:{paint:{q:{rmax:14, layers:3, thr:16, bristle:70, jitV:10}},
+             relief:{q:{source:'brightness', depth:40, soft:1, ao:30, spec:30, gloss:30, micro:30}}}}}},
+    {id:'43-molten-filament', title:'Molten Filament', engineName:'Physarum / Slime Mold', paletteName:'Physics: blackbody',
+     desc:'A slime-mould network coloured with a palette computed from physics: the light a body gives off as it heats from 900 K to 6500 K. Lens and film optics add halation, the warm glow film gives bright highlights, along with colour fringing, light fall-off and sensor noise.',
+     spec:{engine:'physarum', palette:'physics', bg:'#050302', w:1200, h:1200, seed:4126,
+       params:{ph_n:6000, ph_ss:7, ph_sa:30, ph_dd:0.95, ph_ds:1.2, ph_st:300},
+       nature:{fxSeed:36, phys:{model:'blackbody', q:{tmin:900, tmax:6500, exp:2.2}},
+         fx:{optics:{q:{dof:0, hal:60, halThr:45, halR:24, ca:2.5, vig:35, shot:14}}}}}},
+    {id:'44-ink-bloom', title:'Ink Bloom', engineName:'Fluid Ink (Stable Fluids)', paletteName:'Ink & Paper',
+     desc:'Seven drops of ink released into a simulated fluid (Stam\u2019s stable fluids), stirred by buoyancy and vortices until they curl into filaments. Ink Diffusion feathers the edges into the paper, and lens optics add a shallow focus and a little grain, like a photograph of ink in water.',
+     spec:{engine:'fluid_ink', palette:'ink', bg:'#f4eee2', w:1200, h:1200, seed:4404,
+       params:{fl_s:'ink in water', fl_n:7, fl_g:160, fl_t:180, fl_v:3.2, fl_b:1.2, fl_vi:0.05, fl_d:1.6, fl_m:'pigment'},
+       nature:{fxSeed:44,
+         fx:{ink:{q:{tone:'sumi black', spread:6, fib:55, feather:70, rim:30, strength:45}},
+             optics:{q:{dof:7, fx:50, fy:48, frange:30, ca:1.5, hal:0, vig:30, shot:12, read:6}}}}}},
+    {id:'45-dry-riverbed', title:'Dry Riverbed', engineName:'Drying Cracks', paletteName:'Earth Tones',
+     desc:'Mud drying in the sun: cracks start at flaws, curve, branch and stop where they meet older cracks at right angles, the earliest ones widest. Organic Warp bends the plates, low raking light from Surface Relief Lighting lifts their curled edges, and a shallow focus sets the viewer close to the ground.',
+     spec:{engine:'crack_network', palette:'earth', bg:'#e8dcc4', w:1400, h:788, seed:4405,
+       params:{cr_s:'mud', cr_p:80, cr_w:6, cr_c:0.45, cr_b:0.3, cr_g:0.7, cr_d:1.2, cr_e:0, cr_m:'natural'},
+       nature:{fxSeed:45,
+         fx:{warp:{q:{amount:16, scale:420}},
+             relief:{mix:85, q:{source:'darkness', depth:30, soft:1.5, az:160, el:22, ao:40, aoR:10, spec:8, micro:35, microSc:2}},
+             optics:{q:{dof:9, fx:55, fy:60, frange:22, hal:0, ca:1, vig:35, shot:10}}}}}},
+    {id:'46-window-frost', title:'Window Frost', engineName:'Frost / Dendrites', paletteName:'Ice',
+     desc:'Seven frost crystals grown by a phase-field model of freezing (Kobayashi): heat released at the growing edge makes the arms split into side branches. Relief lighting lets light pass through the thin ice, and halation and a shallow focus give the cold glow of a window at night.',
+     spec:{engine:'frost', palette:'ice', bg:'#0a1420', w:1200, h:1200, seed:4406,
+       params:{fr_s:'window frost', fr_j:6, fr_d:0.6, fr_k:1.7, fr_n:0.02, fr_t:2000, fr_r:260, fr_c:7, fr_m:'ice'},
+       nature:{fxSeed:46,
+         fx:{relief:{q:{source:'brightness', depth:40, soft:1, az:120, el:35, lcol:'#e8f4ff', ao:25, spec:40, gloss:60, trans:60}},
+             optics:{q:{dof:10, fx:42, fy:40, frange:30, hal:45, halThr:65, halR:18, ca:2, vig:35, shot:14, chroma:20}}}}}},
+    {id:'47-under-the-microscope', title:'Under the Microscope', engineName:'Lenia', paletteName:'Aurora',
+     desc:'Lenia, a smooth cellular automaton whose patterns move and hold together like small organisms. Lens optics turn it into a microscope slide: a narrow plane of focus, strong colour fringing at the edges, glowing highlights and the noise of a sensor in low light.',
+     spec:{engine:'lenia', palette:'aurora', bg:'#02060a', w:1200, h:1200, seed:4407,
+       params:{le_r:16, le_b:3, le_m:0.26, le_sg:0.03, le_dt:0.1, le_t:200, le_n:16, le_tr:0.4, le_c:'glow'},
+       nature:{fxSeed:47,
+         fx:{relief:{mix:70, q:{source:'brightness', depth:30, soft:2, ao:20, spec:30, gloss:40, trans:70}},
+             optics:{q:{dof:12, fx:45, fy:50, frange:26, ca:4, hal:40, halThr:55, halR:14, vig:45, shot:16, read:10, chroma:35}}}}}},
+    {id:'48-lichen-field', title:'Lichen Field', engineName:'Multi-scale Turing', paletteName:'Physics: leaf pigments',
+     desc:'Turing patterns competing at five scales at once (McCabe), coloured by a palette computed from leaf pigments: chlorophyll, carotenoids and anthocyanin. A wash of Wet Media in multiply pools colour in the hollows, and relief lighting gives the crust its texture.',
+     spec:{engine:'turing_ms', palette:'physics', bg:'#1a1d12', w:1200, h:1200, seed:4408,
+       params:{tm_n:5, tm_r:120, tm_f:1.9, tm_a:0.035, tm_i:80, tm_y:'none', tm_b:0.35, tm_g:384, tm_m:'scale colours'},
+       nature:{fxSeed:48, phys:{model:'leaf', q:{chl:2.2, car:1.4, ant:0.9, exp:1.15}, setBg:false},
+         fx:{wet:{mix:55, blend:'multiply', q:{thr:6, bleed:3, flow:25, steps:8, edge:50, gran:60, blooms:0, paperCol:'image background'}},
+             relief:{q:{source:'brightness', depth:40, soft:1.5, az:135, el:35, ao:45, aoR:12, spec:15, micro:25}}}}}},
+    {id:'49-verdigris', title:'Verdigris', engineName:'Weathering (rust, patina, lichen)', paletteName:'Natural colours',
+     desc:'A copper panel aged by simulated weather: rain runs down the surface, carries copper salts and leaves green verdigris streaking below every seam and rivet. Relief lighting brings out the pitted metal, and lens optics add a little fall-off and grain.',
+     spec:{engine:'weathering', palette:'rust', bg:'#3a3a3a', w:1200, h:1200, seed:4409,
+       params:{we_m:'copper patina', we_c:'natural', we_a:0.75, we_r:80, we_s:0.75, we_p:0.5, we_l:30, we_f:0.6, we_x:1},
+       nature:{fxSeed:49,
+         fx:{relief:{mix:80, q:{source:'brightness', depth:25, soft:1, az:150, el:30, ao:35, aoR:8, spec:35, gloss:30, micro:20}},
+             optics:{q:{dof:0, hal:0, ca:0.5, vig:30, shot:10, read:5}}}}}},
+    {id:'50-sumi-sprig', title:'Sumi Sprig', engineName:'L-System Plants', paletteName:'Ink & Paper',
+     desc:'An L-System plant drawn by hand dynamics: each branch is a brush movement that starts fast and slows gently, so the strokes taper and the ink pools where the brush rests. Ink Diffusion bleeds the sumi into the fibres of the paper.',
+     spec:{engine:'lsystem', palette:'ink', bg:'#f3ecdc', w:1200, h:1200, seed:4142,
+       params:{ls_n:5, ls_a:25, ls_t:'plant', ls_w:2.6},
+       nature:{fxSeed:52, hand:{q:{press:65, taper:80, ink:45, tremor:0.5, drift:2}},
+         fx:{ink:{q:{tone:'sumi black', spread:7, strength:65}}}}}}
   ];
 
   /* How Recreate drives each Experimental Tool: `list` is the row list
@@ -310,10 +385,11 @@
     });
   }
 
-  var GROUPS = ['Engines', 'Experimental Tools', 'Humanize & Filters', 'Naturalize'];
+  var GROUPS = ['Engines', 'Experimental Tools', 'Humanize & Filters', 'Naturalize', 'Nature Lab'];
 
   function groupOf(ex){
     if(ex.group) return ex.group;
+    if(ex.spec.nature) return 'Nature Lab';
     return ex.spec.post ? 'Humanize & Filters' : ex.spec.tool ? 'Experimental Tools' : 'Engines';
   }
 
@@ -350,8 +426,32 @@
   var ADJ_NAMES   = {bri:'brightness', con:'contrast', sat:'saturation', exp:'exposure',
                      hil:'highlights', shd:'shadows', tmp:'temperature', tnt:'tint'};
   function signed(v){ return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
+  /* Nature Lab recipe, in the order it is applied */
+  var NL_FX_NAMES = {warp:'Organic Warp', wet:'Wet Media', ink:'Ink Diffusion', paint:'Painterly', relief:'Relief Lighting', optics:'Lens Optics'};
+  var NL_PHYS_NAMES = {blackbody:'blackbody', sky:'sky scattering', water:'water depth', leaf:'leaf pigments', skin:'skin pigments'};
+  function natureLine(n){
+    var p = [];
+    if(n.phys) p.push('Colour from physics: ' + (NL_PHYS_NAMES[n.phys.model] || n.phys.model));
+    if(n.stats){
+      if(n.stats.noise && n.stats.noise.on) p.push('1/f noise β ' + (n.stats.noise.beta != null ? n.stats.noise.beta : 3));
+      if(n.stats.place && n.stats.place.mode && n.stats.place.mode !== 'uniform') p.push(n.stats.place.mode === 'blue' ? 'blue-noise placement' : 'clustered placement');
+      if(n.stats.size && n.stats.size.mode && n.stats.size.mode !== 'uniform') p.push(n.stats.size.mode + ' sizes');
+    }
+    if(n.hand) p.push('Hand dynamics');
+    if(n.fx){
+      var order = n.order || ['warp','wet','ink','paint','relief','optics'];
+      var fx = order.filter(function(id){ return n.fx[id]; }).map(function(id){
+        var f = n.fx[id];
+        return NL_FX_NAMES[id] + (f.blend && f.blend !== 'normal' ? ' (' + (f.blend === 'pigment' ? 'pigment mix' : f.blend) + ')' : '');
+      });
+      if(fx.length) p.push(fx.join(' → '));
+    }
+    return 'Nature Lab: ' + p.join('  →  ');
+  }
+
   function recipeLine(ex){
     var s = ex.spec;
+    if(s.nature) return natureLine(s.nature);
     if(!s.post) return '';
     var out = s.post.map(function(step){
       if(step.hum) return 'Humanize ' + (step.hum.amt != null ? step.hum.amt : HUM_DEFAULTS.amt) + '%';
@@ -391,7 +491,7 @@
       '<div class="ex-header">' +
         '<div class="ex-heading">' +
           '<div class="ex-title">&#10022; Examples</div>' +
-          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools, its Humanize and finishing filters, and Naturalize. Open any piece to see how it was made, or rebuild it live.</div>' +
+          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools, its Humanize and finishing filters, Naturalize, and the Nature Lab. Open any piece to see how it was made, or rebuild it live.</div>' +
         '</div>' +
         '<button class="ex-close" id="examples-close" aria-label="Close examples">&#10005;</button>' +
       '</div>' +
@@ -553,6 +653,8 @@
   /* Resolves true once the piece is on the canvas, false if it could
      not be rebuilt (the reason is already on the status line). */
   function recreate(ex){
+    /* Pieces made without the Nature Lab must render with it fully off */
+    if(window._natureLab && !ex.spec.nature) window._natureLab.reset();
     if(ex.spec.post) return recreateFiltered(ex);
     if(ex.spec.tool) return recreateExperimental(ex);
     return recreateEngine(ex);
@@ -664,6 +766,8 @@
     resetAdjust();
     window._showcaseBatchRunning = true;
     try{
+      /* Nature Lab first: a physics palette must exist before it is chosen */
+      if(s.nature && window._natureLab) window._natureLab.configure(s.nature);
       if(typeof window._setCanvasSize === 'function') window._setCanvasSize(s.w, s.h);
       window._aiApply({engine: s.engine});
       window.eng = s.engine;
@@ -689,6 +793,10 @@
     if(typeof window._focusOnParams === 'function') window._focusOnParams();
     if(window.setI) window.setI('Recreated example: ' + ex.title);
     await waitRender();
+    if(s.nature && s.nature.fx && window._natureLab){
+      window._natureLab.runFinish();
+      if(window.setI) window.setI('Recreated example: ' + ex.title + ' — its settings are left in the Nature Lab');
+    }
     return true;
   }
 
