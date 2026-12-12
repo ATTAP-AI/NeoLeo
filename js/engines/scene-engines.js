@@ -353,7 +353,7 @@ function landscape(W,H,p){
   const sunX=0.2+rng()*0.6;
   const hy=Math.round(H*(lake?0.5:0.6));
   const T=lightFor(time,W,H,hy,sunX);
-  const buf=new Float32Array(W*H*3);
+  const buf=new Float32Array(W*H*3),D=new DepthMap(W,H);
   prog(10);
   paintSky(buf,W,H,hy,H,T,N,cover,'cumulus',1);
   prog(30);
@@ -450,6 +450,7 @@ function landscape(W,H,p){
         if(cov<=0)continue;
         rangeColour(R,x,y,out);
         r+=rem*cov*out[0];g+=rem*cov*out[1];b+=rem*cov*out[2];
+        if(rem===1&&cov>0.5)D.a[y*W+x]=0.93-0.33*R.t;
         if(cov>=1){if(rem===1)vis[y*W+x]=i;rem=0;}else rem*=1-cov;
       }
       if(rem<1){const k=(y*W+x)*3;buf[k]=r+rem*buf[k];buf[k+1]=g+rem*buf[k+1];buf[k+2]=b+rem*buf[k+2];}
@@ -478,6 +479,7 @@ function landscape(W,H,p){
           r+=gl*T.sun[0];g+=gl*T.sun[1];b+=gl*T.sun[2];
         }
         buf[k]=r;buf[k+1]=g;buf[k+2]=b;
+        D.a[y*W+x]=0.6-0.48*d;
       }
     }
   }
@@ -490,6 +492,7 @@ function landscape(W,H,p){
         const k=(y*W+x)*3;
         buf[k]=mix(buf[k],out[0],cov);buf[k+1]=mix(buf[k+1],out[1],cov);buf[k+2]=mix(buf[k+2],out[2],cov);
         if(cov>=1)vis[y*W+x]=ML+i;
+        if(cov>0.5)D.a[y*W+x]=Math.max(0.03,0.42-0.4*(y-hy)/(H-hy));
         break;
       }
     }
@@ -498,7 +501,7 @@ function landscape(W,H,p){
   finish(buf,W,H,N,p,colMode,1);
 
   if(treeAmt>0){
-    const g=ctx;
+    const g=dual(ctx,D);
     const shadeCol=(c,d)=>{const o=c.map(v=>v*T.amb);aerial(o,d*mistD,T);return rgbStr(o);};
     /* distant forest: small conifers on the nearest range's lower slopes */
     const R=ranges[ML-1];
@@ -512,7 +515,7 @@ function landscape(W,H,p){
     far.sort((a,b)=>a[1]-b[1]);
     far.forEach(([x,y])=>{
       const h=H*0.012*(0.7+0.9*(y-R.ridge[x])/(R.amp+1))*(0.7+rng()*0.6);
-      drawConifer(g,x,y,h,shadeCol(season==='winter'?[50,58,58]:[28,44,32],R.dist*0.9));
+      g.depth=D.a[y*W+x];drawConifer(g,x,y,h,shadeCol(season==='winter'?[50,58,58]:[28,44,32],R.dist*0.9));
     });
     /* near trees on the hills, grown by branching */
     hills.forEach((Hh,hi)=>{
@@ -522,6 +525,7 @@ function landscape(W,H,p){
         const y=Math.round(Hh.ridge[x]+Hh.amp*(0.1+rng()*0.4));
         if(y<0||y>=H||vis[y*W+x]!==ML+hi)return;
         const h=H*(lake?0.1:0.12+0.06*hi)*(0.6+rng()*0.6);
+        g.depth=D.a[y*W+x];
         if(season!=='winter'&&rng()<0.35){
           drawConifer(g,x,y,h*0.9,shadeCol([24,40,28],Hh.dist));
           return;
@@ -543,10 +547,11 @@ function landscape(W,H,p){
       const len=H*(0.006+0.03*t*t)*(0.5+rng());
       const gc=season==='winter'?[[120,112,92],[168,156,124]]:veg;
       const c=mix3(gc[0],gc[1],rng()).map(v=>v*T.amb*(0.7+rng()*0.6));
-      g.strokeStyle=rgbStr(c,0.8);g.lineWidth=0.6+t*1.6;
-      g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+(rng()-0.5)*len*0.4,y-len*0.6,x+(rng()-0.3)*len*0.5,y-len);g.stroke();
+      ctx.strokeStyle=rgbStr(c,0.8);ctx.lineWidth=0.6+t*1.6;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+(rng()-0.5)*len*0.4,y-len*0.6,x+(rng()-0.3)*len*0.5,y-len);ctx.stroke();
     }
   }
+  D.publish();
   prog(100);
   info('Landscape: '+time+', '+season+', '+ML+' ranges'+(lake?', lake':''));
 }
@@ -566,7 +571,7 @@ function seascape(W,H,p){
   const sunX=0.25+rng()*0.5;
   const hy=Math.round(H*0.46);
   const T=lightFor(time,W,H,hy,sunX);
-  const buf=new Float32Array(W*H*3);
+  const buf=new Float32Array(W*H*3),D=new DepthMap(W,H);
   prog(10);
   paintSky(buf,W,H,hy,hy+1,T,N,cover,cover>0.65?'strato':'cumulus',1);
   prog(30);
@@ -640,6 +645,7 @@ function seascape(W,H,p){
       out[0]=r;out[1]=g;out[2]=b;
       aerial(out,Math.min(4,z*0.012*(0.3+hazeAmt*2.4)),T);
       const k=(y*W+x)*3;buf[k]=out[0];buf[k+1]=out[1];buf[k+2]=out[2];
+      D.a[y*W+x]=depthOf(z*2);
     }
     if((y&63)===0)prog(30+50*(y-hy)/(H-hy));
   }
@@ -662,6 +668,7 @@ function seascape(W,H,p){
       const fc=mix3(T.shd,T.lit,0.8);
       out[0]=mix(out[0],fc[0]*T.amb,surf);out[1]=mix(out[1],fc[1]*T.amb,surf);out[2]=mix(out[2],fc[2]*T.amb,surf);
       const k=(y*W+x)*3;buf[k]=mix(buf[k],out[0],cov);buf[k+1]=mix(buf[k+1],out[1],cov);buf[k+2]=mix(buf[k+2],out[2],cov);
+      if(cov>0.5)D.a[y*W+x]=0.78+0.12*u;
     }
   }
   /* beach: wet sand mirrors the sky, then dry sand; lines of surf */
@@ -688,6 +695,7 @@ function seascape(W,H,p){
   function season0(){return true;}
   prog(90);
   finish(buf,W,H,N,p,colMode,1);
+  D.publish();
   prog(100);
   info('Seascape: '+time+', wind '+Math.round(wind*100)+'%, '+coast);
 }
@@ -707,7 +715,7 @@ function skyscape(W,H,p){
   const T=lightFor(time,W,H,hy,sunX);
   /* lift the sun into the frame for low-sun times so rays have a source */
   if(T.el<30&&T.el>-3)T.sy=hy-(Math.max(1,T.el)/30)*hy*0.6-hy*0.12;
-  const buf=new Float32Array(W*H*3);
+  const buf=new Float32Array(W*H*3),D=new DepthMap(W,H);
   prog(10);
   const tmap={cumulus:'cumulus',stratocumulus:'strato',cirrus:'cirrus',storm:'storm',mixed:'cumulus'};
   const puffy=type==='cumulus'||type==='storm'||type==='mixed';
@@ -768,6 +776,7 @@ function skyscape(W,H,p){
         aerial(o,(1-d)*1.2,T);
       }
       const k=(y*W+x)*3;buf[k]=mix(buf[k],o[0],cov);buf[k+1]=mix(buf[k+1],o[1],cov);buf[k+2]=mix(buf[k+2],o[2],cov);
+      if(cov>0.5)D.a[y*W+x]=0.95-0.55*d;
     }
   }
   prog(90);
@@ -781,6 +790,7 @@ function skyscape(W,H,p){
       finish(b2,W,H,N,p,'palette',0);
     }
   }
+  D.publish();
   prog(100);
   info('Skyscape: '+type+', '+time+', cover '+Math.round(cover*100)+'%');
 }
@@ -911,7 +921,7 @@ function woodland(W,H,p){
   const sunX=0.2+rng()*0.6;
   const hy=Math.round(H*0.58);
   const T=lightFor(time,W,H,hy,sunX);
-  const g=ctx;
+  const D=new DepthMap(W,H),g=dual(ctx,D);
   const leaf={summer:[[26,48,26],[60,96,44],[150,180,90]],spring:[[46,76,34],[104,150,64],[190,220,120]],
     autumn:[[90,40,20],[184,96,34],[236,170,70]],winter:[[60,60,62],[110,108,104],[200,200,206]]}[season];
   const mistCol=mix3(T.haze,[236,238,232],0.35).map(v=>v*Math.min(1,T.amb+0.15));
@@ -931,6 +941,7 @@ function woodland(W,H,p){
       c=c.map(v=>v*(0.75+0.25*(1-d)));
     }
     buf[k]=c[0];buf[k+1]=c[1];buf[k+2]=c[2];
+    D.a[y*W+x]=y<hy?0.97:0.95-0.92*(y-hy)/(H-hy);
   }
   finish(buf,W,H,N,p,'natural',0.6);
   prog(30);
@@ -941,29 +952,30 @@ function woodland(W,H,p){
       const d=Math.sqrt(rng()),y=hy+(H-hy)*d,x=rng()*W,r=W*(0.0008+0.006*d*d)*(0.6+rng()*0.8);
       const c=mix3(lit[0],lit[1],rng()).map(v=>v*T.amb*(0.7+0.5*rng()));
       const o=c.slice();aerial(o,(1-d)*(0.6+mist*1.2),T);
-      g.fillStyle=rgbStr(o,0.8);g.beginPath();g.ellipse(x,y,r,r*0.45,rng()*3,0,Math.PI*2);g.fill();
+      ctx.fillStyle=rgbStr(o,0.8);ctx.beginPath();ctx.ellipse(x,y,r,r*0.45,rng()*3,0,Math.PI*2);ctx.fill();
     }
   }
   /* a path winding to a vanishing point */
   if(path){
     const vx=W*(0.35+rng()*0.3);
-    g.save();
+    ctx.save();
     const pathCol=season==='winter'?[214,216,224]:[150,128,92];
     for(let y=hy;y<H;y+=2){
       const d=(y-hy)/(H-hy);
       const cx=vx+Math.sin(d*3+1)*W*0.05*d+(d*d)*(W*0.5-vx)*0.6;
       const half=W*(0.01+0.22*d*d);
       const c=mix3(pathCol,mistCol,(1-d)*0.7*(0.4+mist*0.6));
-      g.fillStyle=rgbStr(c.map(v=>v*T.amb*1.1),0.85);
-      g.fillRect(cx-half,y,half*2,2.5);
+      ctx.fillStyle=rgbStr(c.map(v=>v*T.amb*1.1),0.85);
+      ctx.fillRect(cx-half,y,half*2,2.5);
     }
-    g.restore();
+    ctx.restore();
   }
   /* trunks by depth */
   const layers=7;
   const count=Math.round((18+dens*40)*(W/1200));
   for(let L=0;L<layers;L++){
     const d=L/(layers-1); /* 0 far .. 1 near */
+    g.depth=0.93-0.88*d;
     const nT=Math.max(1,Math.round(count*(1-d*0.75)/layers*1.6));
     const barkBase=season==='winter'?[70,66,62]:[52,44,36];
     for(let i=0;i<nT;i++){
@@ -1027,12 +1039,13 @@ function woodland(W,H,p){
       const gy=hy+(H-hy)*(0.02+0.9*d*d)*1.12,a=(0.1+mist*0.22)*(1-d*0.6);
       const grd=g.createLinearGradient(0,gy,0,gy+H*0.06);
       grd.addColorStop(0,rgbStr(mistCol,a));grd.addColorStop(1,rgbStr(mistCol,0));
-      g.fillStyle=grd;g.fillRect(0,0,W,H);
+      ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
     }
     prog(30+50*(L+1)/layers);
   }
   /* canopy: leaf masses across the top, sunlit where the light comes in */
   if(season!=='winter'||rng()<1){
+    g.depth=0.45;
     const nClump=Math.round((60+dens*80)*(W/1200));
     for(let i=0;i<nClump;i++){
       const cx=rng()*W,cy=rng()*hy*0.38*(rng()<0.75?1:1.7),cr=W*(0.02+rng()*0.05);
@@ -1051,7 +1064,7 @@ function woodland(W,H,p){
   }
   /* light shafts through the canopy toward the floor */
   if(shafts>0){
-    g.save();g.globalCompositeOperation='screen';
+    ctx.save();ctx.globalCompositeOperation='screen';
     const nS=4+Math.floor(rng()*5);
     for(let s=0;s<nS;s++){
       const x0=sunX*W+(rng()-0.5)*W*0.5,w0=W*(0.01+rng()*0.03);
@@ -1059,23 +1072,24 @@ function woodland(W,H,p){
       const grd=g.createLinearGradient(x0,0,x1,H);
       const c=mix3(T.sun,[255,255,240],0.4);
       grd.addColorStop(0,rgbStr(c,0.0));grd.addColorStop(0.25,rgbStr(c,0.22*shafts*(0.5+mist*0.7)));grd.addColorStop(1,rgbStr(c,0.0));
-      g.fillStyle=grd;
-      g.beginPath();g.moveTo(x0-w0/2,0);g.lineTo(x0+w0/2,0);g.lineTo(x1+w1/2,H);g.lineTo(x1-w1/2,H);g.closePath();g.fill();
+      ctx.fillStyle=grd;
+      ctx.beginPath();ctx.moveTo(x0-w0/2,0);ctx.lineTo(x0+w0/2,0);ctx.lineTo(x1+w1/2,H);ctx.lineTo(x1-w1/2,H);ctx.closePath();ctx.fill();
     }
-    g.restore();
+    ctx.restore();
   }
   /* a falling-leaf or snow sprinkle for life */
   const nF=Math.round(160*(W/1200));
   for(let i=0;i<nF;i++){
     const x=rng()*W,y=rng()*H,r=W*0.0018*(0.5+rng());
     const c=season==='winter'?[240,242,248]:mix3(leaf[1],leaf[2],rng());
-    g.fillStyle=rgbStr(c.map(v=>v*T.amb),0.7);g.beginPath();g.ellipse(x,y,r,r*0.6,rng()*3,0,Math.PI*2);g.fill();
+    ctx.fillStyle=rgbStr(c.map(v=>v*T.amb),0.7);ctx.beginPath();ctx.ellipse(x,y,r,r*0.6,rng()*3,0,Math.PI*2);ctx.fill();
   }
   if(colMode==='palette'){
     const img=ctx.getImageData(0,0,W,H),d=img.data,b2=new Float32Array(W*H*3);
     for(let i=0;i<W*H;i++){b2[i*3]=d[i*4];b2[i*3+1]=d[i*4+1];b2[i*3+2]=d[i*4+2];}
     finish(b2,W,H,N,p,'palette',0);
   }
+  D.publish();
   prog(100);
   info('Woodland: '+season+', '+time+(path?', path':''));
 }
@@ -1146,7 +1160,7 @@ function flowers(W,H,p){
   const count=num('fw_n',60)/100,time=sel('fw_t',TIMES),windAmt=num('fw_w',30)/100,colMode=sel('fw_cm',['natural','palette']);
   const N=makeNoise();
   const sunX=0.25+rng()*0.5;
-  const g=ctx;
+  const g=ctx,D=new DepthMap(W,H);
   const kinds=kind==='mixed'?['poppy','daisy','cornflower','cosmos','daisy','poppy']:[{poppies:'poppy',daisies:'daisy',cornflowers:'cornflower',sunflowers:'sunflower',cosmos:'cosmos'}[kind]];
   if(style==='meadow'){
     const hy=Math.round(H*0.42);
@@ -1161,6 +1175,7 @@ function flowers(W,H,p){
       if(y>=tl[x]&&y<hy+2){
         const c=[30,48,32];o[0]=c[0]*T.amb;o[1]=c[1]*T.amb;o[2]=c[2]*T.amb;aerial(o,1.3,T);
         const cov=cl01(y+0.5-tl[x]);buf[k]=mix(buf[k],o[0],cov);buf[k+1]=mix(buf[k+1],o[1],cov);buf[k+2]=mix(buf[k+2],o[2],cov);
+        if(cov>0.5)D.a[y*W+x]=0.86;
       }
       if(y>=hy){
         const d=(y-hy)/(H-hy);
@@ -1169,6 +1184,7 @@ function flowers(W,H,p){
         o[0]=c[0]*T.amb*(0.85+0.3*d);o[1]=c[1]*T.amb*(0.85+0.3*d);o[2]=c[2]*T.amb*(0.85+0.3*d);
         aerial(o,(1-d)*0.9,T);
         buf[k]=o[0];buf[k+1]=o[1];buf[k+2]=o[2];
+        D.a[y*W+x]=Math.max(0.02,0.82-0.8*d);
       }
     }
     finish(buf,W,H,N,p,'natural',0.8);
@@ -1217,6 +1233,7 @@ function flowers(W,H,p){
       const top=mix3(T.hor,[200,220,170],0.4);
       const cc=mix3(c,top,cl01(0.55-y/H)*0.8);
       buf[k]=cc[0]*T.amb;buf[k+1]=cc[1]*T.amb;buf[k+2]=cc[2]*T.amb;
+      D.a[y*W+x]=0.72;
     }
     finish(buf,W,H,N,p,'natural',0.5);
     g.save();g.globalCompositeOperation='screen';
@@ -1236,17 +1253,18 @@ function flowers(W,H,p){
       heads.push({x,y,r,k:kinds[i%kinds.length],z:rng()});
     }
     heads.sort((a,b)=>a.z-b.z);
+    const gd=dual(ctx,D);gd.depth=0.03;
     heads.forEach(h=>{
       /* stem curving down out of frame, with a leaf */
       const sx=h.x+(rng()-0.5)*W*0.15,sway=(rng()-0.5)*W*0.08;
-      g.strokeStyle=rgbStr([56,96,44].map(v=>v*T.amb));g.lineWidth=h.r*0.09;g.lineCap='round';
-      g.beginPath();g.moveTo(h.x,h.y);g.bezierCurveTo(h.x+sway,h.y+H*0.2,sx-sway,H*0.85,sx,H*1.02);g.stroke();
+      gd.strokeStyle=rgbStr([56,96,44].map(v=>v*T.amb));gd.lineWidth=h.r*0.09;gd.lineCap='round';
+      gd.beginPath();gd.moveTo(h.x,h.y);gd.bezierCurveTo(h.x+sway,h.y+H*0.2,sx-sway,H*0.85,sx,H*1.02);gd.stroke();
       const ly=h.y+(H-h.y)*(0.3+rng()*0.3),lx=h.x+(sx-h.x)*0.5,dir=rng()<0.5?-1:1;
-      g.fillStyle=rgbStr([62,104,48].map(v=>v*T.amb));
-      g.beginPath();g.moveTo(lx,ly);g.quadraticCurveTo(lx+dir*h.r*1.2,ly-h.r*0.8,lx+dir*h.r*2.2,ly-h.r*0.2);g.quadraticCurveTo(lx+dir*h.r*1.1,ly+h.r*0.1,lx,ly);g.fill();
+      gd.fillStyle=rgbStr([62,104,48].map(v=>v*T.amb));
+      gd.beginPath();gd.moveTo(lx,ly);gd.quadraticCurveTo(lx+dir*h.r*1.2,ly-h.r*0.8,lx+dir*h.r*2.2,ly-h.r*0.2);gd.quadraticCurveTo(lx+dir*h.r*1.1,ly+h.r*0.1,lx,ly);gd.fill();
       /* a soft shadow, then the bloom */
       g.save();g.globalAlpha=0.25;g.fillStyle='#000';g.beginPath();g.ellipse(h.x+h.r*0.12,h.y+h.r*0.15,h.r*1.05,h.r*0.95,0,0,Math.PI*2);g.fill();g.restore();
-      drawFlower(g,h.x,h.y,h.r,h.k,0.75+rng()*0.25,(rng()-0.5)*0.8,T.sun,T.amb*1.05);
+      drawFlower(gd,h.x,h.y,h.r,h.k,0.75+rng()*0.25,(rng()-0.5)*0.8,T.sun,T.amb*1.05);
     });
     prog(95);
     info('Flowers: close-up of '+nF+' blooms');
@@ -1256,10 +1274,307 @@ function flowers(W,H,p){
     for(let i=0;i<W*H;i++){b2[i*3]=d[i*4];b2[i*3+1]=d[i*4+1];b2[i*3+2]=d[i*4+2];}
     finish(b2,W,H,N,p,'palette',0);
   }
+  D.publish();
   prog(100);
 }
 
-return {landscape,seascape,skyscape,woodland,flowers,_util:{drawFlower,FLOWERS,GOLDEN,aerial,growTree,makeNoise,lightFor,skyAt,cloudField,cloudAt,paintSky,finish,TIMES,LIGHT,SEASONS,VEG,drawConifer,drawBroadleaf,rgbStr,mix3,cl01,sstep,mix,num,sel,prog,info,gauss,hex}};
+/* ════════════════════════ Depth maps ════════════════════════
+   Each scene records how far away every pixel is, 0 nearest (about a
+   metre) to 1 (the sky, at infinity), on a log scale, so the Camera &
+   Lens tool can place depth of field where a real lens would. Pixel
+   loops write depth directly; shapes drawn on the canvas are drawn a
+   second time into a depth canvas through dual(), with the same
+   geometry, in a grey that encodes their depth. */
+function DepthMap(W,H){
+  this.W=W;this.H=H;this.a=new Float32Array(W*H).fill(1);
+  this.c=document.createElement('canvas');this.c.width=W;this.c.height=H;
+  this.g=this.c.getContext('2d',{willReadFrequently:true});
+}
+DepthMap.prototype.grey=function(d){const v=1+Math.round(cl01(d)*254);return 'rgb('+v+','+v+','+v+')';};
+DepthMap.prototype.commit=function(){
+  const img=this.g.getImageData(0,0,this.W,this.H).data,a=this.a;
+  for(let i=0;i<a.length;i++){if(img[i*4+3]>110)a[i]=(img[i*4]-1)/254;}
+  this.g.clearRect(0,0,this.W,this.H);
+};
+/* publish only renders made on the main canvas (Image Density renders
+   engines off screen), with a fingerprint of the engine canvas so the
+   Camera tool can tell whether the depth still belongs to it */
+DepthMap.prototype.publish=function(){
+  this.commit();
+  const cvEl=document.getElementById('cv');
+  if(!cvEl||ctx.canvas!==cvEl)return;
+  window._sceneDepth={W:this.W,H:this.H,a:this.a,engine:window.eng,fp:window._artworkPreview&&window._artworkPreview.cvPrint?window._artworkPreview.cvPrint():null};
+};
+/* a context that draws on the canvas and, identically, into the depth map */
+function dual(g,D){
+  let depth=1;
+  return new Proxy(g,{
+    get(t,prop){
+      if(prop==='depth')return depth;
+      const v=t[prop];
+      if(typeof v!=='function')return v;
+      return function(){
+        const r=v.apply(t,arguments);
+        if(prop!=='createLinearGradient'&&prop!=='createRadialGradient'&&prop!=='getImageData'&&prop!=='putImageData'&&prop!=='drawImage'){
+          const f=D.g[prop];if(typeof f==='function')f.apply(D.g,arguments);
+        }
+        return r;
+      };
+    },
+    set(t,prop,val){
+      if(prop==='depth'){depth=val;D.g.fillStyle=D.grey(val);D.g.strokeStyle=D.grey(val);return true;}
+      t[prop]=val;
+      if(prop==='fillStyle'||prop==='strokeStyle')D.g[prop]=D.grey(depth);
+      else if(prop==='globalAlpha')D.g.globalAlpha=val>0.35?1:0;
+      else if(prop!=='globalCompositeOperation'&&prop!=='filter')D.g[prop]=val;
+      return true;
+    }
+  });
+}
+/* depth for a distance in metres, on the same log scale the Camera uses */
+function depthOf(m){return cl01(Math.log(Math.max(0.8,m)/0.8)/Math.log(5000));}
+
+/* ════════════════════════ 6. Cityscape ════════════════════════ */
+/* An invented city, never a real one. A skyline across a harbour: rows
+   of buildings from far to near, each layer hazier with distance (the
+   same scattering as the Landscape), facades lit on the side toward the
+   sun, glass that reflects the sky, windows lit as evening comes, and
+   the whole city mirrored in rippled water, its lights drawn out into
+   streaks. Or a street in one-point perspective: facades, windows and
+   lamps projected from a camera at eye height. */
+const MATERIALS=[[150,146,140],[176,156,124],[62,78,94],[128,84,66],[208,206,198],[92,120,150],[110,110,116]];
+function cityscape(W,H,p){
+  const view=sel('cs_v',['skyline','street']),time=sel('cs_t',TIMES);
+  const dens=num('cs_d',60)/100,tall=num('cs_h',55)/100,water=sel('cs_w',['harbour','no water'])==='harbour';
+  const lights=num('cs_l',60)/100,haze=num('cs_z',35)/100,colMode=sel('cs_cm',['natural','palette']);
+  if(view==='street')return cityStreet(W,H,p,time,dens,tall,lights,haze,colMode);
+  const N=makeNoise(),sunX=0.2+rng()*0.6;
+  const hy=Math.round(H*(water?0.6:0.8));
+  const T=lightFor(time,W,H,hy,sunX);
+  const dark=cl01((0.75-T.amb)/0.5);           /* 0 by day, 1 at night */
+  const lit=Math.min(1,dark*1.2+0.04)*lights;   /* share of windows lit */
+  const D=new DepthMap(W,H);
+  const buf=new Float32Array(W*H*3);
+  paintSky(buf,W,H,hy,H,T,N,0.25+haze*0.3,T.amb<0.5?'strato':'cumulus',1);
+  /* the glow a lit city throws onto its own haze */
+  if(dark>0){
+    for(let y=0;y<hy;y++){const gl=Math.exp(-(hy-y)/(H*0.14))*0.55*dark*lights;
+      for(let x=0;x<W;x++){const k=(y*W+x)*3;buf[k]+=230*gl;buf[k+1]+=140*gl;buf[k+2]+=80*gl;}}
+  }
+  finish(buf,W,H,N,p,'natural',0.5);
+  prog(30);
+  const g=dual(ctx,D);
+  const layers=5,wl=Math.round(hy+H*0.03);
+  for(let L=0;L<layers;L++){
+    const t=L/(layers-1),scale=0.32+0.68*t;
+    const baseY=hy+t*H*0.028;
+    const dist=(1-t)*(0.55+haze*2.2)+0.05;
+    const d=0.9-0.42*t;
+    let x=-W*0.05;
+    while(x<W*1.05){
+      const w=W*(0.025+0.05*rng())*scale*(1.25-dens*0.55);
+      const hb=H*(0.05+0.34*tall)*scale*Math.exp(gauss()*0.45)*(rng()<0.12?1.5:1);
+      const h=Math.min(baseY-H*0.04,hb);
+      const mat=MATERIALS[Math.floor(rng()*MATERIALS.length)],glass=mat[2]>mat[0]+10;
+      const sideW=w*0.16,sideRight=x+w/2<W/2;
+      const sunSide=T.side>0?sideRight:!sideRight;
+      const shade=(k)=>{const c=mat.map((v,i)=>v*T.amb*k*(0.7+0.3*T.sun[i]/255));aerial(c,dist,T);return c;};
+      const front=shade(0.78),side=shade(sunSide?1.0:0.5);
+      g.depth=d;
+      /* side face, then the front */
+      g.fillStyle=rgbStr(side);
+      g.beginPath();
+      if(sideRight){g.moveTo(x+w,baseY);g.lineTo(x+w,baseY-h);g.lineTo(x+w+sideW,baseY-h+sideW*0.25);g.lineTo(x+w+sideW,baseY);}
+      else{g.moveTo(x,baseY);g.lineTo(x,baseY-h);g.lineTo(x-sideW,baseY-h+sideW*0.25);g.lineTo(x-sideW,baseY);}
+      g.closePath();g.fill();
+      if(glass){
+        const grd=ctx.createLinearGradient(0,baseY-h,0,baseY);
+        const top=mix3(front,T.hor.map(v=>v*T.amb),0.45),bot=front.map(v=>v*0.85);
+        grd.addColorStop(0,rgbStr(top));grd.addColorStop(1,rgbStr(bot));g.fillStyle=grd;
+      } else g.fillStyle=rgbStr(front);
+      g.fillRect(x,baseY-h,w,h);
+      /* the top: flat, stepped, a spire, a pyramid cap */
+      const r=rng();
+      if(r<0.2){g.fillRect(x+w*0.2,baseY-h-h*0.08,w*0.6,h*0.08+1);g.fillRect(x+w*0.35,baseY-h-h*0.14,w*0.3,h*0.06+1);}
+      else if(r<0.32){g.fillRect(x+w*0.47,baseY-h-h*0.25,Math.max(1,w*0.06),h*0.25);}
+      else if(r<0.4){g.beginPath();g.moveTo(x,baseY-h);g.lineTo(x+w/2,baseY-h-w*0.45);g.lineTo(x+w,baseY-h);g.closePath();g.fill();}
+      /* windows */
+      const sx=Math.max(2.2,W*0.006*scale),sy=Math.max(2.6,W*0.008*scale);
+      const ww=sx*0.55,wh=sy*0.55;
+      if(w>sx*2.5&&scale>0.3){
+        const cols=Math.floor((w-sx*0.6)/sx),rows=Math.floor((h-sy)/sy);
+        const off=(w-cols*sx)/2+(sx-ww)/2;
+        const darkWin=glass?mix3(front,T.hor.map(v=>v*T.amb),0.3).map(v=>v*0.9):front.map(v=>v*0.55);
+        const floorLit=[];for(let rr=0;rr<rows;rr++)floorLit.push(rng()<0.7);
+        for(let rr=0;rr<rows;rr++)for(let cc=0;cc<cols;cc++){
+          const on=floorLit[rr]&&rng()<lit*1.3;
+          const wx=x+off+cc*sx,wy=baseY-h+sy*0.6+rr*sy;
+          if(on){
+            const warm=rng()<0.75?[255,212,150]:[214,228,255];
+            const c=mix3(warm,T.haze,cl01(dist*0.35));
+            g.fillStyle=rgbStr(c.map(v=>v*(0.75+rng()*0.25)));
+          } else g.fillStyle=rgbStr(darkWin);
+          g.fillRect(wx,wy,ww,wh);
+        }
+      }
+      /* warning lights on the tallest towers at night */
+      if(dark>0.5&&h>H*0.25*scale){g.fillStyle='rgba(255,60,40,0.95)';g.beginPath();g.arc(x+w/2,baseY-h-(r<0.32&&r>=0.2?h*0.25:2),Math.max(1.2,2*scale),0,6.283);g.fill();}
+      x+=w*(0.92+rng()*0.25)+(rng()<0.2?w*0.4:0);
+    }
+    /* haze between rows of the city */
+    if(L<layers-1){
+      ctx.save();ctx.fillStyle=rgbStr(T.haze,(0.07+haze*0.16)*(1-t));ctx.fillRect(0,0,W,baseY+H*0.03);ctx.restore();
+    }
+    prog(30+50*(L+1)/layers);
+  }
+  /* the waterfront edge */
+  if(water){
+    g.depth=0.5;g.fillStyle=rgbStr([40,40,44].map(v=>v*T.amb));g.fillRect(0,wl-H*0.006,W,H*0.008);
+  } else {
+    g.depth=0.3;g.fillStyle=rgbStr([46,46,50].map(v=>v*T.amb));g.fillRect(0,hy+H*0.028,W,H);
+  }
+  D.commit();
+  /* the harbour mirrors the city, its lights drawn out into streaks */
+  if(water){
+    const src=ctx.getImageData(0,0,W,wl),sd=src.data;
+    const img=ctx.getImageData(0,wl,W,H-wl),d2=img.data,wcol=[14,24,32];
+    for(let y=wl;y<H;y++){
+      const dd=(y-wl)/(H-wl);
+      for(let x=0;x<W;x++){
+        const rip=N.fbm(x*0.003,(y-wl)*0.07/(0.04+dd),2)*(1.2+dd*18);
+        let r=0,gg=0,b=0,mx=0;
+        for(let s=0;s<3;s++){
+          let sy=Math.round(wl-(y-wl)*(1+s*0.06)-1-s*dd*6+rip*0.3),sxx=Math.round(x+rip*0.5);
+          sy=Math.max(0,Math.min(wl-1,sy));sxx=Math.max(0,Math.min(W-1,sxx));
+          const k=(sy*W+sxx)*4;r+=sd[k];gg+=sd[k+1];b+=sd[k+2];
+          const l=sd[k]+sd[k+1]+sd[k+2];if(l>mx)mx=l;
+        }
+        r/=3;gg/=3;b/=3;
+        const fres=0.35+0.45*(1-dd),boost=dark*sstep(450,700,mx)*0.5;
+        const o=((y-wl)*W+x)*4;
+        d2[o]=mix(wcol[0]*T.amb,r,fres)+boost*80;d2[o+1]=mix(wcol[1]*T.amb,gg,fres)+boost*60;d2[o+2]=mix(wcol[2]*T.amb,b,fres)+boost*40;d2[o+3]=255;
+        D.a[y*W+x]=0.62-0.58*dd;
+      }
+    }
+    ctx.putImageData(img,0,wl);
+    /* quayside lamps */
+    if(dark>0.3){
+      for(let i=0;i<Math.round(W/60);i++){
+        const lx=(i+0.5)*W/Math.round(W/60)+(rng()-0.5)*10,ly=wl-H*0.012;
+        const grd=ctx.createRadialGradient(lx,ly,0,lx,ly,H*0.02);
+        grd.addColorStop(0,'rgba(255,220,160,0.9)');grd.addColorStop(1,'rgba(255,200,140,0)');
+        ctx.fillStyle=grd;ctx.beginPath();ctx.arc(lx,ly,H*0.02,0,6.283);ctx.fill();
+      }
+    }
+  }
+  if(colMode==='palette'){
+    const img=ctx.getImageData(0,0,W,H),d=img.data,b2=new Float32Array(W*H*3);
+    for(let i=0;i<W*H;i++){b2[i*3]=d[i*4];b2[i*3+1]=d[i*4+1];b2[i*3+2]=d[i*4+2];}
+    finish(b2,W,H,N,p,'palette',0);
+  }
+  D.publish();
+  prog(100);
+  info('Cityscape: skyline, '+time+(water?', harbour':''));
+}
+
+/* A street in one-point perspective: a camera at eye height looks down
+   the road; facades on both sides are planes projected through it, with
+   floors and window bays every few metres, so everything shrinks toward
+   one vanishing point. */
+function cityStreet(W,H,p,time,dens,tall,lights,haze,colMode){
+  const N=makeNoise(),sunX=0.2+rng()*0.6;
+  const vx=W*(0.44+rng()*0.12),vy=Math.round(H*0.5);
+  const T=lightFor(time,W,H,vy,sunX);
+  const dark=cl01((0.75-T.amb)/0.5),lit=Math.min(1,dark*1.2+0.04)*lights;
+  const D=new DepthMap(W,H);
+  const buf=new Float32Array(W*H*3);
+  paintSky(buf,W,H,vy,vy+1,T,N,0.3,'cumulus',1.4);
+  /* road, kerbs and pavement, by projecting every pixel below the horizon onto the ground */
+  const f=W*0.62,cam=1.6,road=5.5,walk=3.2;
+  for(let y=vy+1;y<H;y++){
+    const z=cam*f/(y-vy);
+    for(let x=0;x<W;x++){
+      const X=(x-vx)*z/f,ax=Math.abs(X),k=(y*W+x)*3;
+      let c;
+      if(ax<road){
+        const tex=N.fbm(X*2,z*0.6,3)*0.08;
+        c=[64,64,68].map(v=>v*(1+tex));
+        /* dashed centre line */
+        if(ax<0.08&&(z%6)<3)c=[206,200,180];
+        if(Math.abs(ax-road+0.25)<0.08)c=[200,196,184];
+      } else if(ax<road+walk)c=[124,120,114].map(v=>v*(1+N.fbm(X*1.5,z*1.5,2)*0.06));
+      else c=[96,92,88];
+      const shadow=(X*T.side<0?0.75:1);
+      const o=c.map((v,i)=>v*T.amb*shadow*(0.75+0.25*T.sun[i]/255));
+      aerial(o,Math.min(3,z*0.006*(0.4+haze*2)),T);
+      buf[k]=o[0];buf[k+1]=o[1];buf[k+2]=o[2];
+      D.a[y*W+x]=depthOf(z);
+    }
+  }
+  finish(buf,W,H,N,p,'natural',0.5);
+  prog(40);
+  const g=dual(ctx,D);
+  const proj=(X,Y,z)=>[vx+X*f/z,vy+(cam-Y)*f/z];
+  /* building segments along each side, drawn far to near */
+  const segs=[];
+  for(const sideX of [-(road+walk),road+walk]){
+    let z=4;
+    while(z<320){
+      const len=8+rng()*22,hgt=(9+tall*55*Math.exp(gauss()*0.4))*(0.7+0.3*dens);
+      segs.push({X:sideX,z0:z,z1:z+len,h:hgt,mat:MATERIALS[Math.floor(rng()*MATERIALS.length)],seed:rng()});
+      z+=len+(rng()<0.15*(1-dens)?6:0);
+    }
+  }
+  segs.sort((a,b)=>b.z0-a.z0);
+  segs.forEach(s=>{
+    const [ax,ay]=proj(s.X,0,s.z0),[bx,by]=proj(s.X,s.h,s.z0),[cx,cy]=proj(s.X,s.h,s.z1),[dx,dy]=proj(s.X,0,s.z1);
+    /* the left facades face right (+x) and the right ones face left */
+    const faceSun=(s.X<0)===(T.side>0);
+    const k=faceSun?1.0:0.58;
+    const base=s.mat.map((v,i)=>v*T.amb*k*(0.7+0.3*T.sun[i]/255));
+    const zm=(s.z0+s.z1)/2,dist=Math.min(3,zm*0.006*(0.4+haze*2));
+    const col=base.slice();aerial(col,dist,T);
+    g.depth=depthOf(zm);
+    g.fillStyle=rgbStr(col);
+    g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(cx,cy);g.lineTo(dx,dy);g.closePath();g.fill();
+    /* the end wall where this building stands proud of the next one */
+    const front=s.mat.map((v,i)=>v*T.amb*0.82*(0.7+0.3*T.sun[i]/255));aerial(front,Math.min(3,s.z0*0.006*(0.4+haze*2)),T);
+    const [ex,ey]=proj(s.X+(s.X<0?-6:6),s.h,s.z0),[fx,fy]=proj(s.X+(s.X<0?-6:6),0,s.z0);
+    g.fillStyle=rgbStr(front);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(ex,ey);g.lineTo(fx,fy);g.closePath();g.fill();
+    /* windows: floors every 3.4 m, bays every 2.6 m */
+    const floors=Math.floor((s.h-2)/3.4),bays=Math.floor((s.z1-s.z0-1)/2.6);
+    if(f/zm*2.6>3){
+      const darkWin=col.map(v=>v*0.5);
+      for(let fl=0;fl<floors;fl++)for(let b=0;b<bays;b++){
+        const y0=2.6+fl*3.4,y1=y0+1.7,z0=s.z0+0.7+b*2.6,z1=z0+1.3;
+        const q=[proj(s.X,y0,z0),proj(s.X,y1,z0),proj(s.X,y1,z1),proj(s.X,y0,z1)];
+        const on=rng()<lit;
+        g.fillStyle=on?rgbStr(mix3(rng()<0.75?[255,210,150]:[210,226,255],T.haze,cl01(dist*0.3))):rgbStr(darkWin);
+        g.beginPath();g.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)g.lineTo(q[i][0],q[i][1]);g.closePath();g.fill();
+      }
+    }
+  });
+  /* street lamps down both pavements */
+  for(const sideX of [-(road+0.6),road+0.6])for(let z=6;z<200;z+=22){
+    const [bx,by]=proj(sideX,0,z),[tx,ty]=proj(sideX,5.5,z),w=Math.max(0.6,f*0.12/z);
+    g.depth=depthOf(z);g.fillStyle=rgbStr([30,30,34].map(v=>v*T.amb));g.fillRect(bx-w/2,ty,w,by-ty);
+    if(dark>0.3){
+      const r=Math.max(2,f*0.6/z),grd=ctx.createRadialGradient(tx,ty,0,tx,ty,r*3);
+      grd.addColorStop(0,'rgba(255,226,170,0.95)');grd.addColorStop(0.3,'rgba(255,200,130,0.35)');grd.addColorStop(1,'rgba(255,200,130,0)');
+      ctx.fillStyle=grd;ctx.beginPath();ctx.arc(tx,ty,r*3,0,6.283);ctx.fill();
+    }
+  }
+  if(colMode==='palette'){
+    const img=ctx.getImageData(0,0,W,H),d=img.data,b2=new Float32Array(W*H*3);
+    for(let i=0;i<W*H;i++){b2[i*3]=d[i*4];b2[i*3+1]=d[i*4+1];b2[i*3+2]=d[i*4+2];}
+    finish(b2,W,H,N,p,'palette',0);
+  }
+  D.publish();
+  prog(100);
+  info('Cityscape: street, '+time);
+}
+
+return {landscape,seascape,skyscape,woodland,flowers,cityscape,_util:{DepthMap,dual,depthOf,drawFlower,FLOWERS,GOLDEN,aerial,growTree,makeNoise,lightFor,skyAt,cloudField,cloudAt,paintSky,finish,TIMES,LIGHT,SEASONS,VEG,drawConifer,drawBroadleaf,rgbStr,mix3,cl01,sstep,mix,num,sel,prog,info,gauss,hex}};
 })();
 
 ENGINES.landscape=_SCENE_ENGINES.landscape;
@@ -1319,4 +1634,17 @@ PD.flowers=[
   {id:'fw_t',n:'Time of Day',sel:['morning','midday','afternoon','golden hour','sunset','dawn','dusk','night'],df:'afternoon'},
   {id:'fw_w',n:'Breeze',min:0,max:100,st:1,df:30},
   {id:'fw_cm',n:'Colour',sel:['natural','palette'],df:'natural'}
+];
+
+ENGINES.cityscape=_SCENE_ENGINES.cityscape;
+ENAMES.cityscape='Cityscape';
+PD.cityscape=[
+  {id:'cs_v',n:'View',sel:['skyline','street'],df:'skyline'},
+  {id:'cs_t',n:'Time of Day',sel:['morning','midday','afternoon','golden hour','sunset','dawn','dusk','night'],df:'dusk'},
+  {id:'cs_d',n:'Density',min:0,max:100,st:1,df:60},
+  {id:'cs_h',n:'Building Height',min:0,max:100,st:1,df:55},
+  {id:'cs_w',n:'Water',sel:['harbour','no water'],df:'harbour'},
+  {id:'cs_l',n:'Lit Windows',min:0,max:100,st:1,df:60},
+  {id:'cs_z',n:'Haze',min:0,max:100,st:1,df:35},
+  {id:'cs_cm',n:'Colour',sel:['natural','palette'],df:'natural'}
 ];

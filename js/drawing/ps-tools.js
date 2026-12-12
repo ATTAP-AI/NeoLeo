@@ -655,6 +655,12 @@ document.addEventListener('pointerup',function(e){
       desc:'Repaints whatever is on the canvas in a real medium: oil, watercolour, pencil, charcoal or pastel. Strokes follow the direction of the picture\u2019s edges and forms. It works only from what NeoLeo has made; it cannot bring in outside images.',
       usage:'Make a picture first (for example with a Scene engine), choose a medium and press Paint. Apply keeps the result and saves an undo step.',
       controls:['Detail \u2014 how much fine detail is painted','Stroke size \u2014 brush or stick size','Looseness \u2014 freer strokes and colour','Texture \u2014 canvas weave or paper grain','Ground \u2014 the colour of the canvas or paper']
+    },
+    camera:{
+      name:'Camera & Lens',icon:'\u25C9',key:'\u2014',
+      desc:'Makes the canvas look photographed, using real optics and imaging methods: depth of field from the thin-lens equation (using the depth the Scene engines record), aperture-shaped bokeh, lens distortion, colour fringing, cosine-fourth vignetting, glare and starbursts, then exposure, white balance, a filmic tone curve and a digital sensor or film.',
+      usage:'Pick a camera preset and press Take photo. Adjust the lens, exposure and sensor or film, then Apply (one undo step).',
+      controls:['Camera \u2014 presets from phone to telephoto, vintage, film and night','Focal length and Aperture \u2014 how shallow the focus is','Focus point \u2014 where the lens focuses','Exposure and White balance','Sensor or film \u2014 digital noise and mosaic, or film curve and grain']
     }
   };
 
@@ -781,6 +787,7 @@ document.addEventListener('pointerup',function(e){
     ['pastel','Pastel','','Soft, opaque colour that skips across the paper\'s grain'],
     ['blender','Blender','','A finger or stump: carries colour along and softens edges'],
     ['repaint','Paint from a Picture','','Repaint what is on the canvas as an oil, watercolour, pencil, charcoal or pastel'],
+    ['camera','Camera & Lens','','Make the canvas look photographed: depth of field, lens, exposure, sensor or film'],
   ];
   /* Find shape button to insert after */
   var shapeBtns=tb.querySelectorAll('[data-t="shape"],[data-t="polygon"]');
@@ -904,6 +911,13 @@ document.addEventListener('pointerup',function(e){
       rpSvg.style.cssText='display:inline-block;vertical-align:middle;';
       rpSvg.innerHTML='<rect x="3" y="2" width="12" height="9" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M4.5 9.5 L7.5 6 L9.5 8 L11 6.5 L13.5 9.5 Z" fill="currentColor" opacity="0.7"/><path d="M6 11 L4 17 M12 11 L14 17 M9 11 V16" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>';
       btn.appendChild(rpSvg);
+    } else if(t[0]==='camera'){
+      /* a camera body and lens */
+      var camSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      camSvg.setAttribute('viewBox','0 0 18 18');camSvg.setAttribute('width','16');camSvg.setAttribute('height','16');
+      camSvg.style.cssText='display:inline-block;vertical-align:middle;';
+      camSvg.innerHTML='<path d="M2 6 h3 l1.5-2 h5 L13 6 h3 v9 H2 Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="9" cy="10.3" r="3.1" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="9" cy="10.3" r="1.3" fill="currentColor" opacity="0.7"/>';
+      btn.appendChild(camSvg);
     } else {
       btn.textContent=icons[t[0]]||t[0][0].toUpperCase();
     }

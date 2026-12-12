@@ -34,6 +34,18 @@ function fingerprint(){
   return cv.width+'x'+cv.height+':'+(h>>>0);
 }
 
+/* the same, for the engine canvas alone: scene engines stamp their depth
+   maps with it, so tools can tell whether a depth map still matches */
+var _cvC=null;
+function cvPrint(){
+  if(!_cvC){_cvC=document.createElement('canvas');_cvC.width=48;_cvC.height=48;}
+  var g=_cvC.getContext('2d',{willReadFrequently:true});
+  g.clearRect(0,0,48,48);g.drawImage(cv,0,0,48,48);
+  var d=g.getImageData(0,0,48,48).data,h=2166136261;
+  for(var i=0;i<d.length;i++){h^=d[i];h=Math.imul(h,16777619);}
+  return cv.width+'x'+cv.height+':'+(h>>>0);
+}
+
 /* The preview canvas sits where the engine canvas is, under lighting
    and atmosphere, while the artwork canvases underneath are hidden
    (not changed). */
@@ -102,7 +114,7 @@ function stream(seed,k){return rng((Math.imul(seed>>>0,0x9E3779B1)^Math.imul(k,0
 
 function status(t){var si=document.getElementById('si');if(si)si.textContent=t;}
 
-window._artworkPreview={capture:capture,fingerprint:fingerprint,Overlay:Overlay,commit:commit,
+window._artworkPreview={capture:capture,fingerprint:fingerprint,cvPrint:cvPrint,Overlay:Overlay,commit:commit,
   wireCompare:wireCompare,rng:rng,stream:stream,status:status};
 
 })();

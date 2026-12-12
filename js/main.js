@@ -61,6 +61,7 @@
     'js/tools/shuffle.js',
     'js/tools/density.js',
     'js/tools/repaint.js',
+    'js/tools/camera.js',
     'js/tools/curves.js',
     'js/tools/gradient-tool.js',
     'js/tools/canvas-resize.js',
