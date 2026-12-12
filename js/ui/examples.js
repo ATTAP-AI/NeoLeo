@@ -24,6 +24,16 @@
                    rand, blend}], engBlend, ovrBlend, opacity, decay, blend}}:
                    each pass is an engine render plus its overlay, then all
                    are composited as the Multi-Pass Blend panel does
+     shuffle       an engine spec plus `shuf:{cut, dir?, pieces, moved, dist,
+                   scatter, turn, turnStyle, flip, gap, gapCol, seed}`: the
+                   render is cut up and reassembled by the Shuffle tool
+     image density an engine spec (the base image) plus `dens:{layers, opacity,
+                   read, fade, blend, punch, drift, scale, rotate, seed, base,
+                   engines, examples, engineList?, palList?, exampleIds?}`:
+                   layers made and blended by the Image Density tool. The
+                   lists pin exactly which engines, palettes (null = the
+                   piece's own) and gallery pieces it draws on, so it
+                   rebuilds the same as NeoLeo grows
 
    Public API: window._examples = {open, close, openItem, list, recreate}
    ══════════════════════════════════════════════════════════════════ */
@@ -480,7 +490,87 @@
        {engine:'cave_map', palette:'ocean', seed:830978, rand:36506, blend:'difference'},
        {engine:'lsystem', palette:'botanic', seed:37394, rand:745307, blend:'hard-light'},
        {engine:'growth', palette:'botanic', seed:47682, rand:675976, blend:'exclusion'},
-       {engine:'apollonian', palette:'aurora', seed:186992, rand:752442, blend:'color-dodge'}]}}}
+       {engine:'apollonian', palette:'aurora', seed:186992, rand:752442, blend:'color-dodge'}]}}},
+    {id:'71-scrambled-julia', title:'Scrambled Julia', engineName:'Julia / Mandelbrot', paletteName:'Neon Circuit',
+     desc:'The Neon Julia piece cut into a six-by-six grid and dealt back out at random. Squares of the spiralling fractal land among flat stretches of its violet and blue field, so the set survives only in fragments. The bloom, vignette and colour fringing are drawn separately and stay where they were, over the shuffled squares.',
+     spec:{engine:'julia_set', palette:'neon', bg:'#04000c', w:1200, h:1200, seed:1495, params:{js_m:'julia', js_cx:-0.8, js_cy:0.156, js_it:300, js_z:1.8}, lighting:{on:true, bloom:15}, atmosphere:{on:true, vig:{str:40, soft:60, col:'#000000'}, aber:6},
+       shuf:{cut:'grid', pieces:36, moved:100, dist:100, scatter:0, turn:0, turnStyle:'quarter', flip:0, gap:0, gapCol:'bg', seed:7}}},
+    {id:'72-shredded-fractal', title:'Shredded Fractal', engineName:'Newton’s Fractal', paletteName:'Neon Circuit',
+     desc:'Newton’s fractal in magenta, blue and brick red, sliced into thirty-six horizontal strips. Each strip traded places only with strips nearby, so the basins still read, but their edges break into a stepped, shredded line.',
+     spec:{engine:'newton_fractal', palette:'neon', bg:'#04000c', w:1200, h:1200, seed:41077, params:{},
+       shuf:{cut:'strips', dir:'h', pieces:36, moved:100, dist:20, scatter:0, turn:0, turnStyle:'quarter', flip:0, gap:0, gapCol:'bg', seed:53}}},
+    {id:'73-shattered-penrose', title:'Shattered Penrose', engineName:'Penrose Tiling', paletteName:'Neon Circuit',
+     desc:'A Penrose tiling broken along seventy straight cracks, like a pane of glass. Six in ten shards were moved into another shard’s place and loosened a little. No two shards share a shape, so they overlap and leave dark gaps where they no longer fit.',
+     spec:{engine:'penrose', palette:'neon', bg:'#04000c', w:1200, h:1200, seed:66120, params:{},
+       shuf:{cut:'shards', pieces:70, moved:60, dist:100, scatter:15, turn:0, turnStyle:'quarter', flip:0, gap:0, gapCol:'bg', seed:11}}},
+    {id:'74-unfinished-puzzle', title:'Unfinished Puzzle', engineName:'Watercolor / Wet Media', paletteName:'Anime',
+     desc:'Pastel watercolour washes cut into forty-eight jigsaw pieces with a fine black outline. Three in ten pieces swapped places. Their tabs no longer match their neighbours’ sockets, and the gaps show through in black.',
+     spec:{engine:'watercolor', palette:'anime', bg:'#fbf7ef', w:1200, h:1200, seed:2408, params:{wc_l:34, wc_b:1.6, wc_bl:5, wc_w:1.3},
+       shuf:{cut:'jigsaw', pieces:48, moved:30, dist:100, scatter:0, turn:0, turnStyle:'quarter', flip:0, gap:2, gapCol:'black', seed:5}}},
+    {id:'75-turned-tiles', title:'Turned Tiles', engineName:'Recursive Subdivision', paletteName:'Anime',
+     desc:'A recursive subdivision of pastel rectangles cut into an eight-by-eight grid. No tile left its place, but every one was given a quarter, half or three-quarter turn, so the white dividing lines break off and start again at each tile’s edge.',
+     spec:{engine:'subdivision', palette:'anime', bg:'#ffe8f2', w:1200, h:1200, seed:81402, params:{},
+       shuf:{cut:'grid', pieces:64, moved:0, dist:100, scatter:0, turn:100, turnStyle:'quarter', flip:0, gap:0, gapCol:'bg', seed:9}}},
+    {id:'76-mirrored-bands', title:'Mirrored Bands', engineName:'Chladni Figures', paletteName:'Deep Ocean',
+     desc:'A Chladni plate figure cut into twenty-four horizontal bands. Some bands moved to nearby rows and some were mirrored, so the curves of the vibrating plate meet their own reflections and the figure reads like an inkblot.',
+     spec:{engine:'chladni', palette:'ocean', bg:'#010810', w:1200, h:1200, seed:90217, params:{},
+       shuf:{cut:'strips', dir:'h', pieces:24, moved:60, dist:40, scatter:0, turn:0, turnStyle:'quarter', flip:60, gap:0, gapCol:'bg', seed:13}}},
+    {id:'77-broken-ribbon', title:'Broken Ribbon', engineName:'Strange Attractor (de Jong)', paletteName:'Aurora',
+     desc:'The de Jong attractor’s silky ribbons broken into forty shards. Half the shards were swapped, then loosened and turned to any angle, so the strands scatter across the dark. The teal light at the centre is drawn separately and stays put above them.',
+     spec:{engine:'attractor', palette:'aurora', bg:'#010a0e', w:1200, h:1200, seed:5482, params:{ai:1500000, ap:0.8, aa:14, at:'dejong'}, lighting:{on:true, l1:{on:true, type:'point', col:'#00e8ff', int:30, px:50, py:50, rad:600}, bloom:22}, atmosphere:{on:true, vig:{str:35, soft:60, col:'#000000'}},
+       shuf:{cut:'shards', pieces:40, moved:50, dist:100, scatter:40, turn:50, turnStyle:'free', flip:0, gap:0, gapCol:'bg', seed:17}}},
+    {id:'78-grout-lines', title:'Grout Lines', engineName:'Voronoi Diagram', paletteName:'Earth Strata',
+     desc:'Voronoi cells in earth browns cut into a nine-by-nine grid with white six-pixel gaps, like tiles set in grout. Each tile traded places only with a nearby tile, so the cells break at every grout line while the light and dark patches stay roughly where they were.',
+     spec:{engine:'voronoi', palette:'earth', bg:'#100c08', w:1200, h:1200, seed:24680, params:{},
+       shuf:{cut:'grid', pieces:81, moved:100, dist:25, scatter:0, turn:0, turnStyle:'quarter', flip:0, gap:6, gapCol:'white', seed:19}}},
+    {id:'79-lost-pieces', title:'Lost Pieces', engineName:'Domain-Warped Noise', paletteName:'Rust & Salt',
+     desc:'Warped rust-coloured noise cut into thirty jigsaw pieces and fully shuffled. Every piece sits in another’s place, so the clouded orange runs mismatched from piece to piece, and every tab that no longer fits leaves a black hole in the puzzle.',
+     spec:{engine:'domain_warp', palette:'rust', bg:'#0c0806', w:1200, h:1200, seed:35791, params:{},
+       shuf:{cut:'jigsaw', pieces:30, moved:100, dist:100, scatter:0, turn:0, turnStyle:'quarter', flip:0, gap:3, gapCol:'black', seed:23}}},
+    {id:'80-loose-tiles', title:'Loose Tiles', engineName:'Penrose Tiling', paletteName:'Rust & Salt',
+     desc:'The Penrose Rust piece cut into a seven-by-seven grid. No tile changed place, but each was loosened off its spot and about a third were turned, so the round tiling looks like tiles knocked loose over a dark floor. The vignette and warm grain stay on top.',
+     spec:{engine:'penrose', palette:'rust', bg:'#0c0806', w:1200, h:1200, seed:1506, params:{pe_d:6, pe_s:'both'}, atmosphere:{on:true, vig:{str:40, soft:60, col:'#000000'}, grain:12, grade:{temp:15, sat:0, con:5, bri:0}},
+       shuf:{cut:'grid', pieces:49, moved:0, dist:100, scatter:40, turn:35, turnStyle:'free', flip:0, gap:0, gapCol:'black', seed:47}}},
+    {id:'81-dense-currents', title:'Dense Currents', engineName:'Flow Field, 24 layers', paletteName:'Ember',
+     desc:'The Ember Currents flow field with twenty-four more flow fields laid over it, each from a new seed. Lighten keeps the brightest strand wherever they cross, so thousands of orange filaments pack the square without muddying, and the warm light at the centre still glows through.',
+     spec:{engine:'flowfield', palette:'ember', bg:'#080403', w:1200, h:1200, seed:1452, params:{fp:3000, fl:360, fs:7, fv:2, fw:0.9, fa:26, fc:0.8}, lighting:{on:true, l1:{on:true, type:'point', col:'#ffb060', int:35, px:50, py:50, rad:650}, bloom:25, ambCol:'#301000', ambInt:8}, atmosphere:{on:true, vig:{str:45, soft:60, col:'#000000'}, grain:8, grade:{temp:10, sat:10, con:10, bri:0}},
+       dens:{layers:24, engines:true, examples:false, base:true, blend:'lighten', opacity:70, read:60, fade:40, punch:30, drift:0, scale:0, rotate:0, seed:101}}},
+    {id:'82-vitruvian-field-notes', title:'Vitruvian Field Notes', engineName:'12 engines, 30 layers', paletteName:'Ember, Deep Ocean, Neon Circuit, Aurora, Botanic, Rust & Salt',
+     desc:'The Vitruvian Study wireframe with thirty renders from twelve engines blended around it, Voronoi cells, Chladni curves, subdivision rectangles and watercolour among them. At Readability 90 the figure has the most detail in its place, so it keeps its lines while the other layers fill the field around it.',
+     spec:{engine:'anatomy', palette:'ink', bg:'#1a1208', w:1200, h:1200, seed:1490, params:{an_p:'vitruvian', an_v:'front', an_s:'wireframe', an_d:3, an_r:0, an_l:1.8, an_3d:'on', an_om:'off'}, lighting:{on:true, l1:{on:true, type:'point', col:'#e4c880', int:30, px:50, py:45, rad:520}, bloom:12}, atmosphere:{on:true, vig:{str:40, soft:65, col:'#000000'}, grain:14, grade:{temp:15, sat:0, con:0, bri:0}},
+       dens:{layers:30, engines:true, examples:false, base:true, blend:'even', opacity:60, read:90, fade:30, punch:60, drift:0, scale:0, rotate:0, seed:102, engineList:['voronoi', 'delaunay', 'chladni', 'watercolor', 'truchet', 'lsystem', 'spirograph', 'penrose', 'subdivision', 'weave_knot', 'mst', 'cave_map'], palList:['ember', 'ocean', 'neon', 'aurora', 'botanic', 'rust']}}},
+    {id:'83-gallery-in-one', title:'Gallery in One', engineName:'Examples gallery, 24 layers', paletteName:'24 pieces',
+     desc:'The first twenty-four pieces in this gallery stacked into one image. With Normal blending and Readability at 95, each spot shows the piece with the most to say there: the Klein bottle’s iridescent surface and the Vitruvian wireframe come through clearly, among flow lines, marble veins and teal and brown textures from the others.',
+     spec:{engine:'subdivision', palette:'void', bg:'#000000', w:1200, h:1200, seed:103, params:{},
+       dens:{layers:24, engines:false, examples:true, base:false, blend:'normal', opacity:70, read:95, fade:40, punch:60, drift:0, scale:0, rotate:0, seed:103, exampleIds:['01-ember-currents', '02-kawaii-truchet', '03-aurora-ribbon', '04-vitruvian-study', '05-neon-julia', '06-ripple-interference', '07-penrose-rust', '08-canopy', '09-chladni-plate', '10-earth-marble', '11-klein-bottle', '12-copper-knot', '13-botanical-study', '14-shockwave', '15-rust-scales', '16-radiolaria', '17-crystal-silence', '18-neon-twilight', '19-colour-of-almost', '20-murrays-forest', '21-sanguine-studies', '22-cyanotype-penrose', '23-woodcut-contours', '24-wet-on-wet']}}},
+    {id:'84-thicket', title:'Thicket', engineName:'L-System Plants, 36 layers', paletteName:'Botanic',
+     desc:'Thirty-six L-system plants grown from new seeds, drifted and scaled across the frame, then laid over one more with Lighten. The branches pile into a dense green thicket that thins out toward the lower left.',
+     spec:{engine:'lsystem', palette:'botanic', bg:'#060d06', w:1000, h:1250, seed:104, params:{},
+       dens:{layers:36, engines:true, examples:false, base:true, blend:'lighten', opacity:90, read:50, fade:50, punch:30, drift:60, scale:40, rotate:0, seed:104}}},
+    {id:'85-orrery', title:'Orrery', engineName:'Spirograph, 30 layers', paletteName:'Neon Circuit',
+     desc:'Thirty spirograph rosettes, each drifted, scaled and turned, gathered over a dark ground. Lighten lets every ring of fine teal and violet lines show through the rings around it, like the wheels of an orrery.',
+     spec:{engine:'spirograph', palette:'neon', bg:'#04000c', w:1200, h:1200, seed:105, params:{},
+       dens:{layers:30, engines:true, examples:false, base:true, blend:'lighten', opacity:90, read:50, fade:40, punch:20, drift:60, scale:60, rotate:100, seed:105}}},
+    {id:'86-tessellated-strata', title:'Tessellated Strata', engineName:'5 engines, 24 layers', paletteName:'Earth Strata, Rust & Salt, Ember',
+     desc:'Twenty-four tilings from five engines, Delaunay, Voronoi, Truchet, Penrose and recursive subdivision, in earth, rust and ember palettes. Normal blending at Readability 95 lets each layer keep only its sharpest facets, so triangles, pinwheel stars and cells stack into one faceted surface.',
+     spec:{engine:'delaunay', palette:'earth', bg:'#100c08', w:1200, h:1200, seed:106, params:{},
+       dens:{layers:24, engines:true, examples:false, base:true, blend:'normal', opacity:55, read:95, fade:50, punch:40, drift:0, scale:0, rotate:0, seed:106, engineList:['delaunay', 'voronoi', 'truchet', 'penrose', 'subdivision'], palList:['earth', 'rust', 'ember']}}},
+    {id:'87-julia-echoes', title:'Julia Echoes', engineName:'Julia / Mandelbrot, 16 layers', paletteName:'Neon Circuit',
+     desc:'The Neon Julia set with sixteen more Julia renders behind it, each drifted, scaled and turned. The original keeps its crisp spirals because it has the most detail in its place, while the copies soften into a haze of echoed spirals and rings around it.',
+     spec:{engine:'julia_set', palette:'neon', bg:'#04000c', w:1200, h:1200, seed:1495, params:{js_m:'julia', js_cx:-0.8, js_cy:0.156, js_it:300, js_z:1.8}, lighting:{on:true, bloom:15}, atmosphere:{on:true, vig:{str:40, soft:60, col:'#000000'}, aber:6},
+       dens:{layers:16, engines:true, examples:false, base:true, blend:'even', opacity:60, read:80, fade:30, punch:50, drift:40, scale:60, rotate:100, seed:107}}},
+    {id:'88-wash-on-wash', title:'Wash on Wash', engineName:'Watercolor / Wet Media, 16 layers', paletteName:'Anime, Ember, Deep Ocean, Botanic',
+     desc:'Sixteen watercolour renders in four palettes multiplied over the Wet on Wet washes. Each layer darkens what lies under it, as glazes do, so deep green and umber gather at the centre while paler pink, teal and orange washes fringe the edges.',
+     spec:{engine:'watercolor', palette:'anime', bg:'#fbf7ef', w:1200, h:1200, seed:2408, params:{wc_l:34, wc_b:1.6, wc_bl:5, wc_w:1.3},
+       dens:{layers:16, engines:true, examples:false, base:true, blend:'multiply', opacity:55, read:60, fade:20, punch:40, drift:40, scale:30, rotate:0, seed:118, palList:['anime', 'ember', 'ocean', 'botanic']}}},
+    {id:'89-interference-archive', title:'Interference Archive', engineName:'Examples gallery and 2 engines, 20 layers', paletteName:'Deep Ocean, Neon Circuit',
+     desc:'Wave interference in deep-ocean blues, overlaid by Difference with Chladni figures, more interference renders and twenty gallery pieces. Where layers cross, their colours invert, so a Chladni plate’s rounded lobes and X stand out in teal over shifting reds and violets.',
+     spec:{engine:'interference', palette:'ocean', bg:'#010810', w:1200, h:1200, seed:109, params:{},
+       dens:{layers:20, engines:true, examples:true, base:true, blend:'difference', opacity:70, read:50, fade:20, punch:30, drift:0, scale:0, rotate:0, seed:109, engineList:['interference', 'chladni'], palList:[null, 'neon'], exampleIds:['25-freehand-knot', '26-riso-braid', '27-graphite-triangles', '28-cross-processed', '29-etched-field-lines', '30-sumi-e-branches', '31-nebula-iso-6400', '32-frosted-glass', '33-pressed-fern', '34-oil-on-canvas', '35-blue-work-sampler', '36-fossil-coral', '37-light-painting', '38-bioluminescence', '39-gilded-veins', '40-end-grain', '41-ink-river', '42-oil-on-marble', '43-molten-filament', '44-ink-bloom']}}},
+    {id:'90-glass-lattice', title:'Glass Lattice', engineName:'5 engines, 24 layers', paletteName:'Deep Ocean, Aurora, Neon Circuit',
+     desc:'A Penrose tiling in deep-ocean blue with twenty-four layers screened over it at low opacity: more Penrose tilings, Delaunay meshes, spanning trees, Voronoi cells and woven knots. Screening only lightens, so the tiling brightens to cyan and violet like lit glass while the other layers glint faintly in the dark corners.',
+     spec:{engine:'penrose', palette:'ocean', bg:'#010810', w:1200, h:1200, seed:110, params:{},
+       dens:{layers:24, engines:true, examples:false, base:true, blend:'screen', opacity:25, read:85, fade:30, punch:40, drift:0, scale:0, rotate:0, seed:110, engineList:['penrose', 'delaunay', 'mst', 'voronoi', 'weave_knot'], palList:['ocean', 'aurora', 'neon']}}}
   ];
 
   /* How Recreate drives each Experimental Tool: `list` is the row list
@@ -511,10 +601,12 @@
   }
 
   var GROUPS = ['Engines', 'Experimental Tools', 'Humanize & Filters', 'Naturalize', 'Nature Lab',
-                'Happy Hallucinations', 'Multi-Pass Blend'];
+                'Happy Hallucinations', 'Multi-Pass Blend', 'Shuffle', 'Image Density'];
 
   function groupOf(ex){
     if(ex.group) return ex.group;
+    if(ex.spec.dens) return 'Image Density';
+    if(ex.spec.shuf) return 'Shuffle';
     if(ex.spec.mp) return 'Multi-Pass Blend';
     if(ex.spec.hh) return 'Happy Hallucinations';
     if(ex.spec.nature) return 'Nature Lab';
@@ -523,6 +615,9 @@
 
   function metaLine(ex){
     var s = ex.spec;
+    if(s.dens) return s.dens.layers + ' layers · ' + s.w + ' × ' + s.h + ' · base seed ' + s.seed + ' · mix seed ' + s.dens.seed;
+    if(s.shuf) return ex.engineName + ' · ' + ex.paletteName + ' · ' + s.w + ' × ' + s.h + ' · seed ' + s.seed +
+      ' · shuffle seed ' + s.shuf.seed;
     if(s.mp) return s.mp.passes.length + ' passes · ' + s.w + ' × ' + s.h + ' · seeds ' +
       s.mp.passes.map(function(p){ return p.seed; }).join(', ');
     return ex.engineName + ' · ' + ex.paletteName + ' · ' + s.w + ' × ' + s.h + ' · seed ' + s.seed;
@@ -589,8 +684,38 @@
     var o = document.querySelector('#pal option[value="' + key + '"]');
     return o ? o.textContent : key;
   }
+  var SHUF_CUTS = {grid:'grid', shards:'shard', jigsaw:'jigsaw'};
+  var DENS_BLENDS = {even:'even mix', normal:'normal', lighten:'lighten', darken:'darken', screen:'screen',
+                     multiply:'multiply', overlay:'overlay', difference:'difference'};
+  function pct(label, v){ return v ? label + ' ' + v + '%' : ''; }
+  function shuffleLine(u){
+    var cut = u.cut === 'strips' ? (u.dir === 'h' ? 'horizontal' : 'vertical') + ' strip' : SHUF_CUTS[u.cut] || u.cut;
+    var gap = u.gap ? 'gap ' + u.gap + ' px ' + ({bg:'background', black:'black', white:'white', none:'clear'}[u.gapCol] || '') : '';
+    return 'Shuffle: ' + u.pieces + ' ' + cut + ' pieces · ' + [
+      'moved ' + u.moved + '%', 'distance ' + u.dist + '%', pct('scatter', u.scatter),
+      u.turn ? 'turn ' + u.turn + '% (' + (u.turnStyle === 'free' ? 'any angle' : 'quarter turns') + ')' : '',
+      pct('flip', u.flip), gap
+    ].filter(Boolean).join(' · ');
+  }
+  function densityLine(s){
+    var d = s.dens, src = [];
+    if(d.engines !== false){
+      var engs = d.engineList && d.engineList.length ? d.engineList : [s.engine];
+      var pals = d.palList && d.palList.length ? d.palList : [null];
+      src.push(engs.map(engName).join(', ') + ' renders' +
+        (pals.length > 1 || pals[0] ? ' in ' + pals.map(function(k){ return k ? palName(k) : palName(s.palette); }).join(', ') : ''));
+    }
+    if(d.examples) src.push((d.exampleIds ? d.exampleIds.length + ' ' : '') + 'Examples gallery pieces');
+    return 'Image Density: ' + d.layers + ' layers of ' + src.join(' and ') + (d.base === false ? '' : ' over the render') +
+      ' · ' + [DENS_BLENDS[d.blend] || d.blend, 'opacity ' + d.opacity + '%', 'readability ' + d.read + '%',
+      pct('fade back', d.fade), pct('punch', d.punch), pct('drift', d.drift), pct('scale', d.scale),
+      pct('rotate', d.rotate)].filter(Boolean).join(' · ');
+  }
+
   function recipeLine(ex){
     var s = ex.spec;
+    if(s.dens) return densityLine(s);
+    if(s.shuf) return shuffleLine(s.shuf);
     if(s.mp){
       var m = s.mp;
       return m.passes.map(function(p, i){
@@ -640,7 +765,7 @@
       '<div class="ex-header">' +
         '<div class="ex-heading">' +
           '<div class="ex-title">&#10022; Examples</div>' +
-          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools, its Humanize and finishing filters, Naturalize, the Nature Lab, Happy Hallucinations and Multi-Pass Blend. Open any piece to see how it was made, or rebuild it live.</div>' +
+          '<div class="ex-sub">' + EXAMPLES.length + ' works made entirely in NeoLeo, with its engines, its Experimental Tools, its Humanize and finishing filters, Naturalize, the Nature Lab, Happy Hallucinations, Multi-Pass Blend, Shuffle and Image Density. Open any piece to see how it was made, or rebuild it live.</div>' +
         '</div>' +
         '<button class="ex-close" id="examples-close" aria-label="Close examples">&#10005;</button>' +
       '</div>' +
@@ -804,6 +929,8 @@
   function recreate(ex){
     /* Pieces made without the Nature Lab must render with it fully off */
     if(window._natureLab && !ex.spec.nature) window._natureLab.reset();
+    if(ex.spec.dens) return recreateDensity(ex);
+    if(ex.spec.shuf) return recreateShuffle(ex);
     if(ex.spec.mp) return recreateMultiPass(ex);
     if(ex.spec.hh) return recreateHH(ex);
     if(ex.spec.post) return recreateFiltered(ex);
@@ -1205,6 +1332,36 @@
     }, base);
     if(typeof window.genUndoPush === 'function') window.genUndoPush();
     if(typeof window._onCvRender === 'function') window._onCvRender('Example: ' + ex.title);
+    if(window.setI) window.setI('Recreated example: ' + ex.title);
+    return true;
+  }
+
+  /* ── Shuffle and Image Density ──────────────────────────────────
+     Both tools take every random choice from their own seed, so the
+     render is rebuilt and the tool is run on it with the stored
+     settings, exactly as its Apply button does. */
+  async function recreateShuffle(ex){
+    if(!window._SHUF || typeof window._SHUF.apply !== 'function'){
+      if(window.setI) window.setI('Recreate unavailable — Shuffle did not load');
+      return false;
+    }
+    var ok = await recreateEngine(ex);
+    if(!ok) return false;
+    window._SHUF.apply(ex.spec.shuf);
+    if(window.setI) window.setI('Recreated example: ' + ex.title + ' — its settings are left in the Shuffle panel');
+    return true;
+  }
+
+  async function recreateDensity(ex){
+    if(!window._DENS || typeof window._DENS.apply !== 'function'){
+      if(window.setI) window.setI('Recreate unavailable — Image Density did not load');
+      return false;
+    }
+    var ok = await recreateEngine(ex);
+    if(!ok) return false;
+    await window._DENS.apply(ex.spec.dens, function(i, n, label){
+      if(window.setI) window.setI('Recreating ' + ex.title + ': layer ' + i + ' of ' + n + ' (' + label + ')…');
+    });
     if(window.setI) window.setI('Recreated example: ' + ex.title);
     return true;
   }
