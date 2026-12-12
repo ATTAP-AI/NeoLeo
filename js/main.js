@@ -24,6 +24,7 @@
     'js/engines/anatomy-engine.js',
     'js/engines/engine-registry.js',
     'js/engines/nature-engines.js',
+    'js/engines/scene-engines.js',
     'js/engines/generate.js',
     'js/engines/engine-cycle.js',
 
@@ -34,6 +35,7 @@
     'js/drawing/ps-tools.js',
     'js/drawing/texture-tool.js',
     'js/drawing/mark-color-picker.js',
+    'js/drawing/paint-brushes.js',
 
     // ── FX (depend on core) ──
     'js/fx/lighting.js',
@@ -58,6 +60,7 @@
     'js/tools/artwork-preview.js',
     'js/tools/shuffle.js',
     'js/tools/density.js',
+    'js/tools/repaint.js',
     'js/tools/curves.js',
     'js/tools/gradient-tool.js',
     'js/tools/canvas-resize.js',

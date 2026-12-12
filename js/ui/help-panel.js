@@ -39,7 +39,7 @@ var SECTIONS = [
       '</ul>'
   },
   {
-    title: 'The Creation Engines (48 Styles)',
+    title: 'The Creation Engines (60 Styles)',
     body: '<p>'+L('Engines','#eng-toggle','open-section:eng-body')+' are the heart of NeoLeo. Each one uses a different mathematical or natural process to generate original artwork. They are grouped by character:</p>' +
       '<p><strong>Flow and Motion</strong> \u2014 Flow Field, Strange Attractor, Boid Flocking, Curl Noise Sheets, Magnetic Field Lines, Gravity Wells, Lissajous Mesh, Oscilloscope. These create graceful, sweeping forms inspired by the physics of movement.</p>' +
       '<p><strong>Nature and Growth</strong> \u2014 Differential Growth, Physarum (Slime Mold), Fungal Network, Cell Growth, Space Colonization, L-System Plants, Reaction-Diffusion, Watercolor, Diatom. These mimic the organic patterns found in living things.</p>' +
@@ -47,7 +47,24 @@ var SECTIONS = [
       '<p><strong>Fractals and Mathematics</strong> \u2014 Julia and Mandelbrot sets, Newton\u2019s Fractal, IFS and Barnsley, Flame Fractal, Ridged Multifractal, Domain-Warped Noise, Chladni Figures. These reveal the infinite complexity hidden in simple equations.</p>' +
       '<p><strong>Landscape and Terrain</strong> \u2014 Contour Map, Hydraulic Erosion, Cave and Dungeon Map, Sand Drift, Marble and Wood. These generate terrain-like surfaces and natural textures.</p>' +
       '<p><strong>Systems and Simulation</strong> \u2014 Game of Life, Langton\u2019s Ant, Waveform Collapse, Force-Directed Graph, Minimum Spanning Tree, Delaunay Triangulation, Crystal Growth. These simulate emergent behavior from simple rules.</p>' +
+      '<p><strong>Figure</strong> \u2014 Anatomy: a parametric figure built from measurements, not images.</p>' +
+      '<p><strong>Nature Physics</strong> \u2014 Fluid Ink, Drying Cracks, Frost and Dendrites, Lenia, Multi-scale Turing, Weathering. Each simulates the physical process that makes the material.</p>' +
+      '<p><strong>Scenes</strong> \u2014 '+L('Landscape','.eng[data-e="landscape"]','click:.eng[data-e="landscape"]')+', '+L('Seascape','.eng[data-e="seascape"]','click:.eng[data-e="seascape"]')+', '+L('Skyscape','.eng[data-e="skyscape"]','click:.eng[data-e="skyscape"]')+', '+L('Woodland','.eng[data-e="woodland"]','click:.eng[data-e="woodland"]')+' and '+L('Flowers','.eng[data-e="flowers"]','click:.eng[data-e="flowers"]')+'. These paint recognisable subjects rather than patterns; see <strong>Scene Engines</strong> below for how they work.</p>' +
       '<p>Each engine has its own set of sliders that control its unique parameters. Move them to dramatically change the output.</p>'
+  },
+  {
+    title: 'Scene Engines: Pictures Made from Rules',
+    body: '<p>The five Scene engines, '+L('Landscape','.eng[data-e="landscape"]','click:.eng[data-e="landscape"]')+', '+L('Seascape','.eng[data-e="seascape"]','click:.eng[data-e="seascape"]')+', '+L('Skyscape','.eng[data-e="skyscape"]','click:.eng[data-e="skyscape"]')+', '+L('Woodland','.eng[data-e="woodland"]','click:.eng[data-e="woodland"]')+' and '+L('Flowers','.eng[data-e="flowers"]','click:.eng[data-e="flowers"]')+', paint recognisable subjects instead of abstract patterns. You will find them at the end of the '+L('Engines','#eng-toggle','open-section:eng-body')+' list.</p>' +
+      '<p><strong>They don\u2019t source anything.</strong> Nothing comes from photographs, image search, datasets or AI image models, and nothing is downloaded, traced or matched against existing pictures. Each scene is built from scratch by code and a seed, as NeoLeo\u2019s other engines are. Subjects become recognisable because the code models how each thing forms and how light falls on it, the way a painter works from knowledge rather than copying a photo:</p>' +
+      '<ul>' +
+      '<li><strong>Mountains</strong> \u2014 fractal noise height fields, sharpened into ridges and peaks and drawn as overlapping ridgelines. Each face is lit according to which way it turns toward the sun, and snow lies above a snow line set by the season.</li>' +
+      '<li><strong>Distance (aerial perspective)</strong> \u2014 farther ridges lose contrast and shift toward the colour of the sky. Air scatters blue light far more than red (Rayleigh scattering, the same physics NeoLeo\u2019s Chromatic Physics tool simulates), so each colour channel fades at its own rate with distance, and mist pools in the valleys.</li>' +
+      '<li><strong>Skies and clouds</strong> \u2014 the sky\u2019s colours follow the sun\u2019s height for the time of day you choose. Clouds are noise density fields lit from the sun\u2019s direction, giving bright tops, shadowed bases and bright rims where the sun is behind them. The Skyscape builds heaped cumulus as a painter does, with a flat base and rounded billows, and finds light rays by tracing from each point toward the sun through the gaps in the cloud.</li>' +
+      '<li><strong>Water</strong> \u2014 several wave trains are added together; the sky, clouds included, is reflected more strongly at shallow angles (Fresnel reflection); there\u2019s a glittering path under the sun, and foam where waves crest. A lake mirrors the mountains above it, broken by ripples.</li>' +
+      '<li><strong>Trees and flowers</strong> \u2014 nearer trees are grown by branching rules, a trunk splitting into ever finer limbs, with leaf clumps shaded toward the light; woodland trunks recede into mist, painted far to near with a veil of mist between each depth. Flowers use the golden-angle spiral that real seed heads and petals follow, with petal shapes drawn from curves.</li>' +
+      '</ul>' +
+      '<p>You steer each scene with its settings (time of day, season, mist, cloud cover, wind, coast, flowers and so on), and every seed gives a different, original scene. Because nothing is copied, there\u2019s nothing to attribute. Set <strong>Colour</strong> to <em>palette</em> to repaint a scene in the current palette.</p>' +
+      '<p>For a painted look, repaint a scene with '+L('Paint from a Picture','.tbtn[data-t="repaint"]','click:.tbtn[data-t="repaint"]')+', or work over it with the real-paint brushes.</p>'
   },
   {
     title: 'Color Palettes',
@@ -74,6 +91,7 @@ var SECTIONS = [
       '<li>'+L('Crop','.tbtn[data-t="crop"]','open-section:dt-body')+' \u2014 Trim the image creation window to a selected area.</li>' +
       '</ul>' +
       '<p>Use the controls in the '+L('Drawing Tools','#dt-toggle','open-section:dt-body')+' section to adjust <strong>size</strong>, <strong>opacity</strong>, <strong>hardness</strong>, and <strong>color</strong>.</p>' +
+      '<p>For paint that behaves like real paint, use the real-paint brushes further down the toolbar: '+L('Oil Brush','.tbtn[data-t="oil"]','click:.tbtn[data-t="oil"]')+', '+L('Watercolour','.tbtn[data-t="watercolor"]','click:.tbtn[data-t="watercolor"]')+', '+L('Charcoal','.tbtn[data-t="charcoal"]','click:.tbtn[data-t="charcoal"]')+', '+L('Pastel','.tbtn[data-t="pastel"]','click:.tbtn[data-t="pastel"]')+' and the '+L('Blender','.tbtn[data-t="blender"]','click:.tbtn[data-t="blender"]')+'. See <strong>Real-Paint Brushes</strong> below.</p>' +
       '<p><strong>Mark Color Picker</strong> \u2014 Whenever a mark-making tool is active, a small floating panel anchors next to the vertical toolbar with two swatches:</p>' +
       '<ul>' +
       '<li><strong>LAST</strong> \u2014 Recolors the most recently placed mark in place. Pick a new color and the pixels of your last stroke change to it while preserving softness and opacity. Repeated picks keep targeting that same original mark until you place a new one.</li>' +
@@ -87,6 +105,18 @@ var SECTIONS = [
       '<p><strong>Western Brushes</strong> \u2014 Soft Round, Hard Round, Airbrush, Pencil, Chalk, Dry Brush, Soft Flat, Hard Flat, Spatter, and Ink Pen. These cover the full range of traditional Western painting tools.</p>' +
       '<p><strong>Chinese Calligraphy Brushes</strong> \u2014 Seven brushes inspired by centuries of Chinese brush painting tradition, including M\u00E1o B\u01D0 (standard brush), Xi\u011B Y\u00EC (freehand), G\u014Dng B\u01D0 (fine detail), Zh\u00FA B\u01D0 (bamboo pen), P\u014D M\u00F2 (splash ink), K\u016B B\u01D0 (dry brush), and Sh\u00F2u J\u012Bn (Emperor Huizong\u2019s slender gold style).</p>' +
       '<p><strong>Winsor and Newton Sable</strong> \u2014 Six brushes modeled after the legendary W&N Series 7 sable brushes, including miniature, round, flat wash, rigger, and Cotman varieties.</p>'
+  },
+  {
+    title: 'Real-Paint Brushes',
+    body: '<p>Five tools that behave like real media rather than stamping a shape. They paint on the active layer, use the Size, Opacity and colour in the '+L('Drawing Tools','#dt-toggle','open-section:dt-body')+' section, respond to pen pressure, and each stroke can be undone. Their own sliders appear at the top of the Drawing Tools section when one is selected.</p>' +
+      '<ul>' +
+      '<li>'+L('Oil Brush','.tbtn[data-t="oil"]','click:.tbtn[data-t="oil"]')+' \u2014 a flat bristle brush. Every bristle carries its own paint: it picks up wet paint from the layer as it drags through it, so colours mix on the canvas; it runs dry over a long stroke; and it leaves ridged bristle tracks that catch the light like thick paint. Lift and paint again to reload. <em>Paint load</em> sets how much paint the brush holds and how high the ridges stand; <em>Colour mix</em> sets how much colour it picks up.</li>' +
+      '<li>'+L('Watercolour','.tbtn[data-t="watercolor"]','click:.tbtn[data-t="watercolor"]')+' \u2014 a live wet wash that you watch settle. Water spreads through the wet area but keeps a hard edge on dry paper; pigment travels with it and collects in a darker line where the edge dries last; it settles into the paper\u2019s grain (granulation). Paint into a wash before it dries and the colours bleed together; paint over a dry wash and it glazes, darkening what is underneath as transparent paint does. <em>Water</em>, <em>Pigment</em> and <em>Paper texture</em> shape it.</li>' +
+      '<li>'+L('Charcoal','.tbtn[data-t="charcoal"]','click:.tbtn[data-t="charcoal"]')+' \u2014 dark and powdery. Light pressure catches only the peaks of the paper\u2019s tooth; press harder to fill the valleys. The stick\u2019s edge is ragged and a little dust falls off.</li>' +
+      '<li>'+L('Pastel','.tbtn[data-t="pastel"]','click:.tbtn[data-t="pastel"]')+' \u2014 soft, opaque colour laid with the side of the stick, skipping across the grain, each stroke a slightly different shade.</li>' +
+      '<li>'+L('Blender','.tbtn[data-t="blender"]','click:.tbtn[data-t="blender"]')+' \u2014 a finger or paper stump. It picks up the colour under it and carries it along the stroke, softening edges in any medium. <em>Pick-up</em> sets how quickly it takes on new colour.</li>' +
+      '</ul>' +
+      '<p>The paper texture is the same sheet for every stroke, so charcoal, pastel and watercolour grain line up as they would on real paper.</p>'
   },
   {
     title: 'Autonomous Mode',
@@ -105,7 +135,8 @@ var SECTIONS = [
       '<li>'+L('Reference Images','#refimgtool','click:#refimgtool')+' \u2014 Search public-domain and CC0 collections (museums, NASA, Earth imagery) and bring an image in as a reference. Each import records its credit line.</li>' +
       '<li>'+L('Curves','.tbtn[data-t="curves"]','click:.tbtn[data-t="curves"]')+' \u2014 Fine-tune the brightness and contrast of your image using a curves editor, just like in professional photo software.</li>' +
       '<li>'+L('Shuffle','.tbtn[data-t="shuffle"]','click:.tbtn[data-t="shuffle"]')+' \u2014 Cuts the image into pieces and puts them back at random. Choose a <strong>Grid</strong>, <strong>Strips</strong>, broken-glass <strong>Shards</strong> or <strong>Jigsaw</strong> pieces, then set how many pieces move, how far they travel, how loosely they sit, how many turn or flip, and the gap between them. The same seed always gives the same result, and Apply can be undone. Lighting, atmosphere and colour grading stay on top and can still be changed.</li>' +
-      '<li>'+L('Image Density','.tbtn[data-t="density"]','click:.tbtn[data-t="density"]')+' \u2014 Layers many images into one dense image: up to 100 engine renders (this engine or all of them, in this palette or a mix), the Examples gallery pieces, or your own images, which are read in your browser and never uploaded. <strong>Readability</strong> lets each layer keep its strongest marks so shapes stay readable as layers pile up; <strong>Opacity</strong>, <strong>Fade back</strong>, <strong>Punch</strong> and eight blend modes shape the mix, and <strong>Drift</strong>, <strong>Scale</strong> and <strong>Rotate</strong> move each layer. Layers build up on the canvas as they are made, and Apply can be undone.</li>' +
+      '<li>'+L('Paint from a Picture','.tbtn[data-t="repaint"]','click:.tbtn[data-t="repaint"]')+' \u2014 Repaints what is on the canvas as an oil painting, watercolour, pencil drawing, charcoal drawing or pastel, with strokes that follow the forms of the picture.</li>' +
+      '<li>'+L('Image Density','.tbtn[data-t="density"]','click:.tbtn[data-t="density"]')+' \u2014 Layers many images into one dense image: up to 100 engine renders (this engine or all of them, in this palette or a mix), or the Examples gallery pieces. <strong>Readability</strong> lets each layer keep its strongest marks so shapes stay readable as layers pile up; <strong>Opacity</strong>, <strong>Fade back</strong>, <strong>Punch</strong> and eight blend modes shape the mix, and <strong>Drift</strong>, <strong>Scale</strong> and <strong>Rotate</strong> move each layer. Layers build up on the canvas as they are made, and Apply can be undone.</li>' +
       '<li>'+L('Gradient','.tbtn[data-t="gradient"]','click:.tbtn[data-t="gradient"]')+' \u2014 Apply smooth color gradients across the image creation window with a full gradient editor and preset library.</li>' +
       '<li>'+L('Texture','.tbtn[data-t="texturemap"]','click:.tbtn[data-t="texturemap"]')+' \u2014 Overlay procedural texture patterns onto your artwork. The Texture Map picker panel provides 10 texture types with controls for <strong>Color</strong>, <strong>Scale</strong>, <strong>Opacity</strong>, <strong>Density</strong>, <strong>Size</strong> (25\u2013400% zoom), and <strong>Rotation</strong> (0\u2013360\u00b0). By default, clicking a texture replaces the canvas (discrete mode). Toggle <strong>Additive</strong> mode to layer multiple textures on top of each other for complex composite surfaces.</li>' +
       '<li>'+L('Eraser','.tbtn[data-t="eraser"]','open-section:dt-body')+' \u2014 Remove parts of your drawing.</li>' +
@@ -114,6 +145,43 @@ var SECTIONS = [
       '<li>'+L('Dodge','.tbtn[data-t="dodge"]','open-section:dt-body')+' and '+L('Burn','.tbtn[data-t="burn"]','open-section:dt-body')+' \u2014 Lighten or darken specific areas.</li>' +
       '<li>'+L('Blur','.tbtn[data-t="blur"]','open-section:dt-body')+', '+L('Sharpen','.tbtn[data-t="sharpen"]','open-section:dt-body')+', and '+L('Smudge','.tbtn[data-t="smudge"]','open-section:dt-body')+' \u2014 Soften, crisp, or blend parts of your artwork.</li>' +
       '</ul>'
+  },
+  {
+    title: 'Shuffle',
+    body: '<p>'+L('Shuffle','.tbtn[data-t="shuffle"]','click:.tbtn[data-t="shuffle"]')+' (A) cuts the picture into pieces and puts them back at random.</p>' +
+      '<ul>' +
+      '<li><strong>Cut</strong> \u2014 <em>Grid</em> (squares), <em>Strips</em> (vertical or horizontal), <em>Shards</em> (broken glass: straight random cracks, bigger pieces breaking more often) or <em>Jigsaw</em> (puzzle pieces with tabs). <em>Pieces</em> sets roughly how many.</li>' +
+      '<li><strong>Moved</strong> \u2014 the share of pieces that leave their place. <strong>Distance</strong> \u2014 how far a piece may travel: 100% means anywhere; low values only trade places with neighbours, so the picture stays recognisable.</li>' +
+      '<li><strong>Scatter</strong> loosens pieces off their spot; <strong>Turn</strong> gives a share of pieces quarter turns or turns at any angle; <strong>Flip</strong> mirrors some.</li>' +
+      '<li><strong>Gap</strong> leaves space between pieces in the background colour, black, white or clear. Where swapped shards or jigsaw pieces no longer fit, the gap colour shows through.</li>' +
+      '<li><strong>Seed</strong> \u2014 the same seed always gives the same shuffle; <em>Shuffle again</em> tries a new one.</li>' +
+      '</ul>' +
+      '<p>Moving any control previews the result on the canvas without changing anything. Hold <em>original</em> to compare, <em>Revert</em> to drop the preview, and <em>Apply</em> to keep it (one undo step). What is cut up is the artwork itself: the render, your drawing layers and any uploaded image. Lighting, atmosphere and colour grading stay on top and can still be changed.</p>'
+  },
+  {
+    title: 'Image Density',
+    body: '<p>'+L('Image Density','.tbtn[data-t="density"]','click:.tbtn[data-t="density"]')+' (D) layers many images, up to 100, into one dense image that still reads layer by layer.</p>' +
+      '<ul>' +
+      '<li><strong>Images</strong> \u2014 any mix of <em>Engine renders</em> (this engine with new seeds, or all engines, in this palette or a mix of palettes, rendered off screen so the canvas is not disturbed), and the <em>Examples</em> gallery pieces. <em>Keep the current image underneath</em> makes the canvas the base layer.</li>' +
+      '<li><strong>Readability</strong> \u2014 what keeps a dense stack from turning to grey. Each layer has a detail map, and at every spot the layer with the most detail there, the base image included, keeps full strength while the others step back. At high Readability you can still make out individual layers in a very dense image.</li>' +
+      '<li><strong>Opacity</strong> sets how strongly each layer is laid on; <strong>Fade back</strong> makes earlier layers fainter so the stack reads front to back; <strong>Punch</strong> restores the contrast a dense stack loses.</li>' +
+      '<li><strong>Blend</strong> \u2014 <em>Even mix</em> averages the layers (the best start for many full-colour images); Normal, Lighten, Darken, Screen, Multiply, Overlay and Difference work as in other paint programs. Lighten suits line work on dark backgrounds.</li>' +
+      '<li><strong>Arrangement</strong> \u2014 <em>Drift</em>, <em>Scale</em> and <em>Rotate</em> move each layer differently. <strong>Seed</strong> \u2014 the same seed always gives the same mix.</li>' +
+      '</ul>' +
+      '<p>Layers build up on the canvas as they are made (an engine render takes from a moment to two seconds); <em>Stop</em> keeps the ones made so far. Once made, changing any blending control takes well under a second. Apply saves one undo step.</p>'
+  },
+  {
+    title: 'Paint from a Picture',
+    body: '<p>'+L('Paint from a Picture','.tbtn[data-t="repaint"]','click:.tbtn[data-t="repaint"]')+' repaints whatever is on the canvas in a real medium. It adds no way to bring in outside images: it works from what is already on the canvas, such as a landscape from the Scene engines, which it can turn into an oil painting, watercolour or charcoal drawing.</p>' +
+      '<p>It first finds two things in the picture: its tones, and the direction of its edges and forms (the edge flow). Strokes then follow that flow, as a painter\u2019s strokes follow the form:</p>' +
+      '<ul>' +
+      '<li><strong>Oil</strong> \u2014 layered brush strokes from broad to fine; finer strokes go only where the picture has detail. Each stroke follows the forms until the colour under it changes, and is a bundle of bristle lines with a light ridge, on a canvas ground.</li>' +
+      '<li><strong>Watercolour</strong> \u2014 washes glazed from light to dark, with hand-wobbled edges that dry darker, granulation in the paper grain, white paper left for the highlights, and a few dark accents along the strongest edges.</li>' +
+      '<li><strong>Pencil</strong> \u2014 graphite hatching that builds tone in up to four directions, and contour lines along the picture\u2019s edges.</li>' +
+      '<li><strong>Charcoal</strong> \u2014 powdery tone caught on the paper\u2019s tooth, bold strokes on the strongest edges, and highlights lifted in white chalk on toned paper.</li>' +
+      '<li><strong>Pastel</strong> \u2014 short strokes of clear colour along the forms, broken by the grain of a toned paper.</li>' +
+      '</ul>' +
+      '<p><strong>Detail</strong>, <strong>Stroke size</strong>, <strong>Looseness</strong> (freer strokes and colour) and <strong>Texture</strong> (canvas weave or paper grain) shape the result; <strong>Ground</strong> picks the colour of the canvas or paper. Press <em>Paint</em> to make a preview (a second or so), hold <em>original</em> to compare, and <em>Apply</em> to keep it (one undo step).</p>'
   },
   {
     title: 'Experimental Art Tools',
@@ -231,6 +299,8 @@ var SECTIONS = [
       '<dt>T</dt><dd>Triangle</dd>' +
       '<dt>G</dt><dd>Polygon</dd>' +
       '<dt>S</dt><dd>Free Shape</dd>' +
+      '<dt>A</dt><dd>Shuffle</dd>' +
+      '<dt>D</dt><dd>Image Density</dd>' +
       '<dt>Esc</dt><dd>Deselect tool</dd>' +
       '<dt>Shift+U</dt><dd>Upload image</dd>' +
       '<dt>Shift+P</dt><dd>AI prompt</dd>' +
@@ -240,6 +310,15 @@ var SECTIONS = [
       '<dt>Ctrl/Cmd+Z</dt><dd>Undo</dd>' +
       '<dt>Ctrl/Cmd+Y</dt><dd>Redo</dd>' +
       '</dl>'
+  },
+  {
+    title: 'Examples Gallery',
+    body: '<p>'+L('Examples','#examples-btn','click:#examples-btn')+' is a gallery of 90 works made entirely in NeoLeo, in nine groups of ten: Engines, Experimental Tools, Humanize and Filters, Naturalize, the Nature Lab, Happy Hallucinations, Multi-Pass Blend, Shuffle and Image Density.</p>' +
+      '<ul>' +
+      '<li>Open any piece to see how it was made: its engine and palette, size, seeds, and a one-line recipe of the tools and settings used.</li>' +
+      '<li><strong>Recreate</strong> rebuilds the piece live in the Image Creation Window from its stored settings, exactly as it was made, leaving those settings in place for you to change.</li>' +
+      '<li>Image Density pieces name the exact engines, palettes and gallery pieces they draw on, so they rebuild the same as NeoLeo grows.</li>' +
+      '</ul>'
   },
   {
     title: 'Showcase Gallery',

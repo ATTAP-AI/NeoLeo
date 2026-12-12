@@ -619,6 +619,42 @@ document.addEventListener('pointerup',function(e){
       desc:'Layers many images \u2014 engine renders, Examples gallery pieces or your own images \u2014 into one dense image that still reads layer by layer.',
       usage:'Choose where the images come from and move any control to preview. Layers build up on the canvas as they are made. Apply keeps the result and saves an undo step.',
       controls:['Layers \u2014 how many images are stacked','Opacity \u2014 how strongly each layer is laid on','Readability \u2014 each layer keeps its strongest marks so shapes stay readable','Fade back \u2014 earlier layers fade','Punch \u2014 restores contrast','Blend \u2014 how layers combine','Drift, Scale, Rotate \u2014 how each layer sits','Seed \u2014 the same seed always gives the same mix']
+    },
+    oil:{
+      name:'Oil Brush',icon:'\u25AC',key:'\u2014',
+      desc:'A flat bristle brush. Every bristle carries its own paint: it picks up wet colour from the canvas as it drags through it, runs dry over a long stroke, and leaves ridged tracks that catch the light like thick paint.',
+      usage:'Paint on the canvas. Lift and paint again to reload the brush. Size, Opacity and your colour set the brush; pen pressure widens it.',
+      controls:['Paint load \u2014 how much paint the brush holds (also the height of the ridges)','Colour mix \u2014 how much colour it picks up from the canvas']
+    },
+    watercolor:{
+      name:'Watercolour',icon:'\u25D2',key:'\u2014',
+      desc:'A live wet wash. Water spreads into wet areas but keeps a hard edge on dry paper, pigment travels with it, settles into the paper grain and gathers in a darker line where the edge dries last. Paint into a wash before it dries and the colours bleed together.',
+      usage:'Paint, then watch the wash settle; it dries on its own in a second or two. Washes glaze: a second colour over a dry one darkens it, as transparent paint does.',
+      controls:['Water \u2014 how wet the brush is: more water spreads further and softer','Pigment \u2014 how strong the colour is','Paper texture \u2014 how much the grain shows']
+    },
+    charcoal:{
+      name:'Charcoal',icon:'\u25AE',key:'\u2014',
+      desc:'Powdery and dark. Light pressure catches only the peaks of the paper\u2019s tooth; press harder and it fills the valleys. The edge of the stick is ragged and a little dust falls off.',
+      usage:'Draw with a dark colour. Use the Blender to smudge it.',
+      controls:['Paper texture \u2014 how rough the paper is','Opacity and pen pressure \u2014 how much charcoal goes down']
+    },
+    pastel:{
+      name:'Pastel',icon:'\u25AF',key:'\u2014',
+      desc:'Soft, opaque colour laid with the side of the stick: broad strokes that skip across the paper\u2019s grain, each a slightly different shade.',
+      usage:'Layer colours over each other; blend with the Blender.',
+      controls:['Paper texture \u2014 how much the grain breaks up the stroke','Opacity and pen pressure \u2014 how solid the colour is']
+    },
+    blender:{
+      name:'Blender',icon:'\u25B3',key:'\u2014',
+      desc:'A finger or paper stump. It picks up the colour under it and carries it along the stroke, softening edges between strokes of any medium.',
+      usage:'Drag across edges you want to soften.',
+      controls:['Pick-up \u2014 how quickly it takes on new colour']
+    },
+    repaint:{
+      name:'Paint from a Picture',icon:'\u25A3',key:'\u2014',
+      desc:'Repaints whatever is on the canvas in a real medium: oil, watercolour, pencil, charcoal or pastel. Strokes follow the direction of the picture\u2019s edges and forms. It works only from what NeoLeo has made; it cannot bring in outside images.',
+      usage:'Make a picture first (for example with a Scene engine), choose a medium and press Paint. Apply keeps the result and saves an undo step.',
+      controls:['Detail \u2014 how much fine detail is painted','Stroke size \u2014 brush or stick size','Looseness \u2014 freer strokes and colour','Texture \u2014 canvas weave or paper grain','Ground \u2014 the colour of the canvas or paper']
     }
   };
 
@@ -739,6 +775,12 @@ document.addEventListener('pointerup',function(e){
     ['curves','Curves','V','Photoshop-style curves adjustment'],
     ['shuffle','Shuffle','A','Cut the image into pieces and put them back at random'],
     ['density','Image Density','D','Layer many images into one dense image'],
+    ['oil','Oil Brush','','A bristle brush that carries, mixes and runs out of paint, leaving ridged strokes'],
+    ['watercolor','Watercolour','','A wet wash that spreads, bleeds wet-into-wet and dries with darker edges'],
+    ['charcoal','Charcoal','','Dark, powdery marks that catch the paper\'s tooth'],
+    ['pastel','Pastel','','Soft, opaque colour that skips across the paper\'s grain'],
+    ['blender','Blender','','A finger or stump: carries colour along and softens edges'],
+    ['repaint','Paint from a Picture','','Repaint what is on the canvas as an oil, watercolour, pencil, charcoal or pastel'],
   ];
   /* Find shape button to insert after */
   var shapeBtns=tb.querySelectorAll('[data-t="shape"],[data-t="polygon"]');
@@ -825,6 +867,43 @@ document.addEventListener('pointerup',function(e){
         +'<rect x="4" y="4" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.7"/>'
         +'<rect x="6.5" y="6.5" width="10" height="10" fill="currentColor" opacity="0.85"/>';
       btn.appendChild(dnSvg);
+    } else if(t[0]==='oil'){
+      var oilSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      oilSvg.setAttribute('viewBox','0 0 18 18');oilSvg.setAttribute('width','16');oilSvg.setAttribute('height','16');
+      oilSvg.style.cssText='display:inline-block;vertical-align:middle;';
+      oilSvg.innerHTML='<rect x="3" y="11" width="12" height="5" rx="1" fill="currentColor" opacity="0.9"/><path d="M4 11 L5 2 M7 11 L7.5 2 M10 11 L10.5 2 M13 11 L13 2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>';
+      btn.appendChild(oilSvg);
+    } else if(t[0]==='watercolor'){
+      var watercolorSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      watercolorSvg.setAttribute('viewBox','0 0 18 18');watercolorSvg.setAttribute('width','16');watercolorSvg.setAttribute('height','16');
+      watercolorSvg.style.cssText='display:inline-block;vertical-align:middle;';
+      watercolorSvg.innerHTML='<path d="M9 1.5 C6 6 3.5 9 3.5 12 a5.5 5.5 0 0 0 11 0 C14.5 9 12 6 9 1.5 Z" fill="currentColor" opacity="0.55"/><path d="M6.5 12.5 a2.6 2.6 0 0 0 2.6 2.4" stroke="currentColor" stroke-width="1" fill="none"/>';
+      btn.appendChild(watercolorSvg);
+    } else if(t[0]==='charcoal'){
+      var charcoalSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      charcoalSvg.setAttribute('viewBox','0 0 18 18');charcoalSvg.setAttribute('width','16');charcoalSvg.setAttribute('height','16');
+      charcoalSvg.style.cssText='display:inline-block;vertical-align:middle;';
+      charcoalSvg.innerHTML='<rect x="7" y="1" width="4.5" height="13" rx="1" transform="rotate(30 9 8)" fill="currentColor"/><path d="M2 16 Q6 14 9 15.5 T16 15" stroke="currentColor" stroke-width="1.6" fill="none" stroke-dasharray="1.5 1"/>';
+      btn.appendChild(charcoalSvg);
+    } else if(t[0]==='pastel'){
+      var pastelSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      pastelSvg.setAttribute('viewBox','0 0 18 18');pastelSvg.setAttribute('width','16');pastelSvg.setAttribute('height','16');
+      pastelSvg.style.cssText='display:inline-block;vertical-align:middle;';
+      pastelSvg.innerHTML='<rect x="6.5" y="1.5" width="5" height="12" rx="2.2" transform="rotate(25 9 8)" fill="currentColor" opacity="0.75"/><path d="M2 16 Q6 13.5 10 15 T17 14" stroke="currentColor" stroke-width="2.4" fill="none" opacity="0.6"/>';
+      btn.appendChild(pastelSvg);
+    } else if(t[0]==='blender'){
+      var blenderSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      blenderSvg.setAttribute('viewBox','0 0 18 18');blenderSvg.setAttribute('width','16');blenderSvg.setAttribute('height','16');
+      blenderSvg.style.cssText='display:inline-block;vertical-align:middle;';
+      blenderSvg.innerHTML='<path d="M9 1 L12 13 L6 13 Z" fill="currentColor" opacity="0.8"/><path d="M2 16 C6 14 12 17 16 15" stroke="currentColor" stroke-width="2" fill="none" opacity="0.4"/>';
+      btn.appendChild(blenderSvg);
+    } else if(t[0]==='repaint'){
+      /* an easel with a painted canvas */
+      var rpSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      rpSvg.setAttribute('viewBox','0 0 18 18');rpSvg.setAttribute('width','16');rpSvg.setAttribute('height','16');
+      rpSvg.style.cssText='display:inline-block;vertical-align:middle;';
+      rpSvg.innerHTML='<rect x="3" y="2" width="12" height="9" rx="0.5" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M4.5 9.5 L7.5 6 L9.5 8 L11 6.5 L13.5 9.5 Z" fill="currentColor" opacity="0.7"/><path d="M6 11 L4 17 M12 11 L14 17 M9 11 V16" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>';
+      btn.appendChild(rpSvg);
     } else {
       btn.textContent=icons[t[0]]||t[0][0].toUpperCase();
     }
