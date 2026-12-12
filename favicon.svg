@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>NeoLeo</title>
+  <!-- Vitruvian square and circle (circle centred on the navel), with both of
+       Leonardo's poses: arms level and legs together, arms raised and legs spread -->
+  <defs><radialGradient id="bg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#12243a"/><stop offset="1" stop-color="#050912"/></radialGradient></defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="13.5" y="17.5" width="37" height="37" fill="none" stroke="#8f7cff" stroke-width="2.4"/>
+  <circle cx="32" cy="31" r="23" fill="none" stroke="#3ff0d2" stroke-width="3"/>
+  <g stroke="#3ff0d2" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M32 27.5L15.5 17.5M32 27.5L48.5 17.5M32 38L22.5 52M32 38L41.5 52"/></g>
+  <g stroke="#e6fffa" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M32 24.5V38M15.5 27.5H48.5M32 38L28.5 53M32 38L35.5 53"/></g>
+  <circle cx="32" cy="19.5" r="4" fill="#e6fffa"/>
+  <circle cx="32" cy="31" r="2.8" fill="#ff5fd7"/>
+</svg>
