@@ -1,7 +1,8 @@
 // Build the Autonomous Mode catalog from tools/auto-catalog/catalog.json
 // (made by dump-catalog.js in the browser). Writes
 // supabase/functions/neoleo-autonomous/catalog.ts, the reference the model
-// works from: every engine with its controls, palettes, and the Nature Lab.
+// works from: every engine with its controls, palettes, the Nature Lab and
+// the Camera & Lens presets.
 //
 //   node tools/auto-catalog/build-catalog.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -48,6 +49,20 @@ lines.push('', 'NATURE LAB PHYSICS PALETTES (nature.phys = {model, q:{controls},
 for (const m of Object.keys(c.nl.phys)) {
   const f = c.nl.phys[m];
   lines.push(`${m}: ${f.name}. ${f.params.map(ctl).join('; ')}`);
+}
+
+if (c.cam) {
+  const f = c.cam.fstops, med = { digital: 'digital', 'colour film': 'colour film', 'slide film': 'slide film', 'bw film': 'B&W film' };
+  lines.push('', 'CAMERA & LENS PRESETS (cam.preset; each line gives the settings it starts from, any of which cam can change). ' +
+    'f-stops: ' + f.join(', ') + '.');
+  for (const [k, p] of Object.entries(c.cam.presets)) {
+    const bits = [`${p.focal}mm f/${f[p.fi]}`, p.projection && p.projection !== 'normal' ? `projection ${p.projection}` : '',
+      p.autofocus ? 'autofocus' : `focus ${p.focus}`, med[p.medium] + ` ISO ${p.iso}`, p.exposure ? `exposure ${p.exposure}` : '',
+      p.wb ? `wb ${p.wb}` : '', `distortion ${p.distortion}`, `ca ${p.ca}`, `vignette ${p.vignette}`, `soft ${p.soft}`,
+      `glare ${p.glare}`, `stars ${p.stars}`, p.halation ? `halation ${p.halation}` : '', `sharpen ${p.sharpen}`, `detail ${p.detail}`,
+      p.sensor && p.sensor !== 36 ? 'small phone sensor (deep focus)' : ''].filter(Boolean);
+    lines.push(`${k}: ${p.label}. ${bits.join(', ')}`);
+  }
 }
 
 const text = lines.join('\n');

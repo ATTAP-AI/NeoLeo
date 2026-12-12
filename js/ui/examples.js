@@ -720,7 +720,8 @@
   }
   function camLine(c){
     var o = camSettings(c), med = {digital:'digital sensor', 'colour film':'colour film', 'slide film':'slide film', 'bw film':'black-and-white film'}[o.medium] || o.medium;
-    var parts = [o.focal + 'mm f/' + FSTOPS[o.fi], o.projection === 'fisheye' ? 'full-frame fisheye projection' : o.projection === 'circular' ? 'circular fisheye projection' : '',
+    var fno = o.fstop != null ? o.fstop : FSTOPS[o.fi];
+    var parts = [o.focal + 'mm f/' + fno, o.projection === 'fisheye' ? 'full-frame fisheye projection' : o.projection === 'circular' ? 'circular fisheye projection' : '',
       o.autofocus === false ? 'focus ' + o.focus + '%' : 'autofocus',
       med + (o.medium === 'digital' ? ' at ISO ' + o.iso : ''),
       o.exposure ? (o.exposure > 0 ? '+' : '') + o.exposure + ' EV' : '', o.wb && o.wb !== 6500 ? o.wb + ' K' : '',
@@ -1056,7 +1057,8 @@
   function recreate(ex){
     /* Pieces made without the Nature Lab must render with it fully off */
     if(window._natureLab && !ex.spec.nature) window._natureLab.reset();
-    if(ex.spec.cam) return recreateCamera(ex);
+    /* a camera with finishing steps develops between the engine and them */
+    if(ex.spec.cam && !ex.spec.post) return recreateCamera(ex);
     if(ex.spec.dens) return recreateDensity(ex);
     if(ex.spec.shuf) return recreateShuffle(ex);
     if(ex.spec.mp) return recreateMultiPass(ex);
@@ -1355,6 +1357,17 @@
     try{
       var ok = s.tool ? await recreateExperimental(ex) : await recreateEngine(ex);
       if(!ok) return false;
+      /* Camera & Lens photographs the engine's picture first, while the
+         canvas still matches the Scene depth map; the finishing steps
+         then work on the photograph, as a darkroom print would */
+      if(s.cam){
+        if(!window._CAMERA || typeof window._CAMERA.apply !== 'function'){
+          if(window.setI) window.setI('Recreate unavailable — Camera & Lens did not load');
+          return false;
+        }
+        if(window.setI) window.setI('Recreating ' + ex.title + ': developing the photograph…');
+        await window._CAMERA.apply(s.cam);
+      }
       window._humSeedNoise(rand);
       for(var i = 0; i < s.post.length; i++){
         var step = s.post[i];

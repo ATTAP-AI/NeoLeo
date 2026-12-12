@@ -603,12 +603,16 @@ var _prev=window.setTool_ps;
 window.setTool_ps=function(t){if(_prev)_prev(t);if(t==='camera')openPanel();else close();};
 
 /* scripting hooks: _CAMERA.render(params) resolves to a canvas without
-   touching the page; _CAMERA.apply(params) develops and applies */
+   touching the page; _CAMERA.apply(params) develops and applies. The
+   aperture can be given as fi (an index into FSTOPS) or as fstop, an
+   f-number, which takes the nearest stop (Autonomous Mode recipes use it) */
 window._CAMERA={
   presets:function(){return clone(PRESETS);},
+  fstops:function(){return FSTOPS.slice();},
   render:async function(params){
     var p=clone(DEFAULTS);if(params&&params.preset&&PRESETS[params.preset]){Object.keys(PRESETS[params.preset]).forEach(function(k){if(k!=='label')p[k]=PRESETS[params.preset][k];});}
     Object.assign(p,params||{});
+    if(p.fstop!=null){var want=+p.fstop,best=p.fi;if(isFinite(want)){best=0;FSTOPS.forEach(function(f,i){if(Math.abs(f-want)<Math.abs(FSTOPS[best]-want))best=i;});}p.fi=best;delete p.fstop;}
     var res=await develop(AP.capture(),p,null,null);return res&&res.canvas;
   },
   apply:async function(params){var c2=await this.render(params);endPreview();AP.commit(c2,'Camera & Lens');return true;},

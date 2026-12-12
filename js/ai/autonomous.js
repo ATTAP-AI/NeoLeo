@@ -109,6 +109,9 @@ function sanitize(r){
   var atmo = sanitizeAtmosphere(r.atmosphere);
   if (atmo) s.atmosphere = atmo;
 
+  var cam = sanitizeCam(r.cam, s.seed);
+  if (cam) s.cam = cam;
+
   var post = sanitizePost(r.post);
   var adjust = null;
   if (isObj(r.adjust)){
@@ -209,6 +212,33 @@ function sanitizeNature(N){
   }
   return any ? out : null;
 }
+/* Camera & Lens: a preset, optionally with a few of its settings changed.
+   The aperture is an f-number (fstop); the camera takes the nearest stop. */
+var CAM_NUMS = {focal: [8, 200, true], focus: [0, 100, true], exposure: [-2, 2, false], wb: [2500, 10000, true],
+  iso: [100, 12800, true], distortion: [-100, 100, true], ca: [0, 100, true], vignette: [0, 100, true],
+  soft: [0, 100, true], glare: [0, 100, true], stars: [0, 100, true], halation: [0, 100, true],
+  grain: [0, 100, true], sharpen: [0, 100, true], detail: [0, 100, true]};
+var CAM_OPTS = {projection: ['normal', 'fisheye', 'circular'], blades: ['round', 'hex', 'hept'],
+  medium: ['digital', 'colour film', 'slide film', 'bw film'], depthFrom: ['auto', 'ground', 'point']};
+function sanitizeCam(C, seed){
+  if (!isObj(C) || !window._CAMERA || typeof window._CAMERA.presets !== 'function') return null;
+  var presets = window._CAMERA.presets();
+  if (!presets[C.preset]) return null;
+  var out = {preset: C.preset};
+  Object.keys(CAM_NUMS).forEach(function(k){ var r = CAM_NUMS[k]; setNum(out, k, C[k], r[0], r[1], r[2]); });
+  if (out.exposure !== undefined) out.exposure = Math.round(out.exposure * 10) / 10;
+  Object.keys(CAM_OPTS).forEach(function(k){ if (CAM_OPTS[k].indexOf(C[k]) !== -1) out[k] = C[k]; });
+  if (typeof C.autofocus === 'boolean') out.autofocus = C.autofocus;
+  var stops = window._CAMERA.fstops();
+  /* snapped to the nearest real stop, so the recipe says what the lens did */
+  var want = C.fstop == null || C.fstop === '' ? null : clampNum(C.fstop, stops[0], stops[stops.length - 1]);
+  if (want !== null){
+    out.fstop = stops.reduce(function(best, f){ return Math.abs(f - want) < Math.abs(best - want) ? f : best; }, stops[0]);
+  } else if (C.fi != null && C.fi !== ''){ var fi = clampNum(C.fi, 0, stops.length - 1); if (fi !== null) out.fstop = stops[Math.round(fi)]; }
+  out.seed = Math.round(clampNum(C.seed, 1, 999999) || seed);
+  return out;
+}
+
 function sanitizePost(P){
   var out = [];
   if (!Array.isArray(P)) return out;
@@ -843,7 +873,9 @@ async function showResult(work, opts){
   $('au-rgoal').textContent = work.goal ? 'Goal: ' + work.goal : '';
   $('au-rgoal').style.display = work.goal ? '' : 'none';
   var E = (window.ENAMES || {})[work.spec.engine] || work.spec.engine;
-  $('au-rmeta').textContent = 'Made by NeoLeo Autonomous Mode · ' + E + ' · ' + work.spec.palette + ' palette · seed ' +
+  var cam = work.spec.cam, camPr = cam && window._CAMERA ? window._CAMERA.presets()[cam.preset] : null;
+  var lens = camPr ? ' · ' + camPr.label + (cam.fstop ? ' at f/' + cam.fstop : '') : '';
+  $('au-rmeta').textContent = 'Made by NeoLeo Autonomous Mode · ' + E + ' · ' + work.spec.palette + ' palette' + lens + ' · seed ' +
     work.spec.seed + ' · ' + current.w + '×' + current.h +
     (work.score != null ? ' · Claude’s score ' + work.score + '/10' : '') +
     (work.rounds ? ' · ' + work.rounds + (work.rounds === 1 ? ' round' : ' rounds') : '');
