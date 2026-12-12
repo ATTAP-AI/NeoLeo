@@ -10,7 +10,7 @@
    ══════════════════════════════════════════════════════════════ */
 
 const POLY=['triangle','polygon'],CLICK=['fill','creplace'];
-const PS_TOOLS=['eraser','eyedropper','clone','heal','dodge','burn','blur','sharpen','smudge','sponge','gradient','texturemap','humanize','curves'];
+const PS_TOOLS=['eraser','eyedropper','clone','heal','dodge','burn','blur','sharpen','smudge','sponge','gradient','texturemap','humanize','curves','shuffle','density'];
 
 /* ── Drawing events on document so pointer-events on dv never block us ──
    Uses Pointer Events (unified mouse / touch / pen). Apple Pencil pressure

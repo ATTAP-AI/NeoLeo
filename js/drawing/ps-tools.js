@@ -27,7 +27,7 @@ document.addEventListener('keydown',function(e){
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const psKeys={'i':'eyedropper','n':'pencil','v':'','e':'eraser',
     's':'clone','j':'heal','m':'smudge','u':'blur','h':'sharpen',
-    'o':'dodge','x':'burn','z':'sponge','g':'gradient','k':'fill','w':'texturemap','q':'humanize','v':'curves'};
+    'o':'dodge','x':'burn','z':'sponge','g':'gradient','k':'fill','w':'texturemap','q':'humanize','v':'curves','a':'shuffle','d':'density'};
   if(psKeys.hasOwnProperty(e.key)){setTool(psKeys[e.key]);}
   /* X = swap fg/bg */
   if(e.key==='X'){var tmp=drawCol;drawCol=bgCol;bgCol=tmp;
@@ -607,6 +607,18 @@ document.addEventListener('pointerup',function(e){
       desc:'Photoshop-style curves adjustment. Drag control points on the curve to remap tonal values per channel (RGB, Red, Green, Blue).',
       usage:'Click on the curve to add control points. Drag points to reshape the curve. Select channel from dropdown. Click Apply to commit.',
       controls:['Channel \u2014 RGB (all), Red, Green, Blue','Click curve to add points','Drag points to adjust','Double-click point to remove','Reset restores linear curve']
+    },
+    shuffle:{
+      name:'Shuffle',icon:'\u25a3',key:'A',
+      desc:'Cuts the image into pieces \u2014 a grid, strips, broken-glass shards or jigsaw pieces \u2014 and puts them back at random.',
+      usage:'Pick a cut and move any control to preview on the canvas. Shuffle again tries a new seed. Apply keeps the result and saves an undo step.',
+      controls:['Pieces \u2014 about how many pieces to cut','Moved \u2014 share of pieces that leave home','Distance \u2014 how far a piece may travel','Scatter \u2014 loosens pieces off their spot','Turn and Flip \u2014 share of pieces turned or mirrored','Gap \u2014 space between pieces, in a colour you choose','Seed \u2014 the same seed always gives the same result']
+    },
+    density:{
+      name:'Image Density',icon:'\u29C9',key:'D',
+      desc:'Layers many images \u2014 engine renders, Examples gallery pieces or your own images \u2014 into one dense image that still reads layer by layer.',
+      usage:'Choose where the images come from and move any control to preview. Layers build up on the canvas as they are made. Apply keeps the result and saves an undo step.',
+      controls:['Layers \u2014 how many images are stacked','Opacity \u2014 how strongly each layer is laid on','Readability \u2014 each layer keeps its strongest marks so shapes stay readable','Fade back \u2014 earlier layers fade','Punch \u2014 restores contrast','Blend \u2014 how layers combine','Drift, Scale, Rotate \u2014 how each layer sits','Seed \u2014 the same seed always gives the same mix']
     }
   };
 
@@ -725,6 +737,8 @@ document.addEventListener('pointerup',function(e){
     ['texturemap','Texture Map','W','Stamp procedural textures with brush'],
     ['humanize','Humanize','Q','Make art look hand-drawn with organic imperfections'],
     ['curves','Curves','V','Photoshop-style curves adjustment'],
+    ['shuffle','Shuffle','A','Cut the image into pieces and put them back at random'],
+    ['density','Image Density','D','Layer many images into one dense image'],
   ];
   /* Find shape button to insert after */
   var shapeBtns=tb.querySelectorAll('[data-t="shape"],[data-t="polygon"]');
@@ -790,6 +804,27 @@ document.addEventListener('pointerup',function(e){
         +'<line x1="1" y1="17" x2="17" y2="1" stroke="currentColor" stroke-width="0.4" opacity="0.2" stroke-dasharray="1,1"/>'
         +'<path d="M2 16 Q5 15 7 10 Q9 5 12 3 Q15 1 16 1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>';
       btn.appendChild(curveSvg);
+    } else if(t[0]==='shuffle'){
+      /* Shuffle: four tiles, one knocked out of place */
+      var shSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      shSvg.setAttribute('viewBox','0 0 18 18');
+      shSvg.setAttribute('width','16');shSvg.setAttribute('height','16');
+      shSvg.style.cssText='display:inline-block;vertical-align:middle;';
+      shSvg.innerHTML='<rect x="1.5" y="1.5" width="6.5" height="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/>'
+        +'<rect x="10" y="1.5" width="6.5" height="6.5" fill="currentColor" opacity="0.6"/>'
+        +'<rect x="1.5" y="10" width="6.5" height="6.5" fill="currentColor" opacity="0.6"/>'
+        +'<rect x="10.4" y="10.4" width="6.2" height="6.2" transform="rotate(20 13.5 13.5)" fill="none" stroke="currentColor" stroke-width="1.2"/>';
+      btn.appendChild(shSvg);
+    } else if(t[0]==='density'){
+      /* Image Density: a stack of offset sheets */
+      var dnSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      dnSvg.setAttribute('viewBox','0 0 18 18');
+      dnSvg.setAttribute('width','16');dnSvg.setAttribute('height','16');
+      dnSvg.style.cssText='display:inline-block;vertical-align:middle;';
+      dnSvg.innerHTML='<rect x="1.5" y="1.5" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1" opacity="0.45"/>'
+        +'<rect x="4" y="4" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.7"/>'
+        +'<rect x="6.5" y="6.5" width="10" height="10" fill="currentColor" opacity="0.85"/>';
+      btn.appendChild(dnSvg);
     } else {
       btn.textContent=icons[t[0]]||t[0][0].toUpperCase();
     }

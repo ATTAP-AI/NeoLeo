@@ -55,6 +55,9 @@
     // ── Tools (depend on drawing + core) ──
     'js/tools/crop.js',
     'js/tools/humanize.js',
+    'js/tools/artwork-preview.js',
+    'js/tools/shuffle.js',
+    'js/tools/density.js',
     'js/tools/curves.js',
     'js/tools/gradient-tool.js',
     'js/tools/canvas-resize.js',
