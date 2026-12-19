@@ -327,6 +327,15 @@ var stopBtn= document.getElementById('ai-stop');
 var stEl   = document.getElementById('ai-status');
 var abortCtrl= null;
 var chatHist= [];
+/* What a message costs, said before the next one is sent: Claude Sonnet 5.5 at Anthropic's list price ($2 / $10 per
+   million tokens in / out), at ATTAP's credit basis (40% margin, 1 credit = 1 cent). The charge itself is worked out
+   by agent-ai. Later messages carry the conversation and its snapshots, so they cost a little more. */
+function notePrice(u){
+  if(!u)return;
+  var usd=((u.input_tokens||0)*2+(u.cache_creation_input_tokens||0)*2.5+(u.cache_read_input_tokens||0)*0.2+(u.output_tokens||0)*10)/1e6;
+  var c=usd*140, el=document.getElementById('ai-price');
+  if(el)el.textContent='Paid in your ATTAP credits: your last message cost about '+(c<1?'under 1 credit':Math.round(c)+(Math.round(c)===1?' credit':' credits'))+' (1 credit = 1\u00a2)';
+}
 var isSending= false;
 
 function setStatus(msg,cls){ if(stEl){stEl.textContent=msg;stEl.className=cls||'';} }
@@ -373,9 +382,11 @@ async function doSend(){
   chatHist.push({role:'user',content:uc});
   if(chatHist.length>12)chatHist=chatHist.slice(-12);
 
-  var apiKey = (document.getElementById('ai-key-in').value||'').trim();
-  if(!apiKey){
-    addMsg('aerr','Please enter your Anthropic API key above.');
+  /* Since 2026-12-19: ATTAP's agent-ai with the reader's ATTAP sign-in, paid for in their ATTAP credits at what the
+     message actually cost. Nobody brings a key. */
+  var token = window.ATTAP && ATTAP.token ? await ATTAP.token() : null;
+  if(!token){
+    addMsg('aerr','Please sign in with your ATTAP account to use the AI Prompt.');
     setSending(false); setStatus(''); return;
   }
 
@@ -383,20 +394,23 @@ async function doSend(){
   abortCtrl = { _flagAbort: function(){ _aborted = true; } };
 
   try{
-    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+    var resp = await fetch('https://isvynbauejdsqppzacgx.supabase.co/functions/v1/agent-ai/v1/messages', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
+        'Authorization': 'Bearer ' + token,
+        'x-attap-agent': 'neoleo',
+        'x-attap-job': 'prompt',
+        'anthropic-version': '2023-06-01'
       },
-      body: JSON.stringify({model:'claude-sonnet-5',max_tokens:1000,system:SYS,messages:chatHist})
+      body: JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1000,system:SYS,messages:chatHist})
     });
     if(_aborted)throw new DOMException('Aborted','AbortError');
     var data = await resp.json();
     if(_aborted)throw new DOMException('Aborted','AbortError');
-    if(data.error)throw new Error(data.error.message||'API error');
+    try{ window.ATTAP && ATTAP.refreshCredits && ATTAP.refreshCredits(); }catch(e){}
+    if(data.error){ chatHist.pop(); throw new Error(data.error.message||'API error'); }
+    notePrice(data.usage);
     var raw=data.content.filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('');
     chatHist.push({role:'assistant',content:[{type:'text',text:raw}]});
     var parsed;

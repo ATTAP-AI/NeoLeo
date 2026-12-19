@@ -1,4 +1,7 @@
-/* Autonomous Mode connection settings.
+/* Since 2026-12-19 Autonomous Mode does not use this: it runs in the browser (js/ai/autonomous-core.js) and sends each
+ * call to ATTAP's agent-ai with the reader's ATTAP sign-in. Kept so an old setting does not break anything.
+ *
+ * Autonomous Mode connection settings (before 2026-12-19).
  *
  * url  the neoleo-autonomous Supabase Edge Function:
  *      https://<project-ref>.supabase.co/functions/v1/neoleo-autonomous

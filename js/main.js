@@ -121,6 +121,7 @@
     'js/ui/examples.js',
 
     // ── Autonomous Mode (drives examples.js's recipe renderer) ──
+    'js/ai/autonomous-core.js',
     'js/ai/autonomous-config.js',
     'js/ai/autonomous.js',
 

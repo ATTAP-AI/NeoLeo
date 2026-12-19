@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script src="https://attap.ai/attap-gate.js?v=20261218-sso1" data-agent="NeoLeo" data-ai="off" data-sso="on"></script>
+<script src="https://attap.ai/attap-gate.js?v=20261218-metered1" data-agent="NeoLeo" data-ai="metered" data-sso="on"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>NeoLeo</title>
 <!-- Tab icon: the SVG for current browsers (sizes on the .ico keeps Chrome from preferring it), favicon.ico for older ones, and the home-screen icon for iPhone and iPad -->
@@ -338,8 +338,8 @@
     <div style="font-size:8px;color:var(--dim);line-height:1.6;margin-bottom:6px;">Describe changes in plain language. The AI reads the current canvas and all settings, then adjusts engines, palettes, lighting and atmosphere to match.</div>
     <label id="ai-ctx-row"><input type="checkbox" id="ai-send-img" checked> Send canvas snapshot with prompt</label>
   </div>
-  <div id="ai-key-row"><label>ANTHROPIC API KEY (required)</label><input type="password" id="ai-key-in" placeholder="sk-ant-..." autocomplete="off" spellcheck="false"></div>
-  <div id="ai-history"><div class="ai-msg sys">Enter your Anthropic API key above, then describe what to change.</div></div>
+  <div id="ai-key-row"><label id="ai-price">Paid in your ATTAP credits: about 3 credits a message (1 credit = 1&cent;)</label></div>
+  <div id="ai-history"><div class="ai-msg sys">Describe what to change. No key needed: it runs on ATTAP's keys and is paid for in your ATTAP credits, at what each message costs.</div></div>
   <div id="ai-input-wrap">
     <textarea id="ai-textarea" placeholder="e.g. make it more chaotic and warm, add a soft blue rim light, reduce contrast..." spellcheck="false"></textarea>
     <div id="ai-send-row"><button id="ai-mic" title="Speak your prompt (tap to start, tap to stop)" style="display:none;">&#127908;</button><button id="ai-send">Send</button><button id="ai-stop" title="Stop">&#9632; Stop</button><button id="ai-clrh" title="Clear history">&#8635;</button></div>
@@ -1584,6 +1584,6 @@
   #gallery-btn:hover{background:#6e40a0 !important;}
 </style>
 
-<script src="js/main.js?v=16"></script>
+<script src="js/main.js?v=17"></script>
 </body>
 </html>

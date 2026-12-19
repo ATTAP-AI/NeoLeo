@@ -306,12 +306,90 @@ function canvasToBlob(c, type, q){
 /* ── Server ──────────────────────────────────────────────────── */
 function serverErr(code, message){ var e = new Error(message); e.code = code; return e; }
 function connected(){
-  var cfg = window.NEOLEO_AUTONOMOUS || {};
-  return typeof window._autoTransport === 'function' || !!cfg.url;
+  return typeof window._autoTransport === 'function' || !!window.NeoLeoAutoCore;
 }
-function ownKey(){
-  var inp = $('au-key');
-  return inp ? inp.value.trim() : '';
+function ownKey(){ return ''; }   // nobody brings a key since 2026-12-19
+
+/* ── ATTAP (2026-12-19) ─────────────────────────────────────────
+   Autonomous Mode used to run on NeoLeo's own function with a shared Anthropic key, limited per visitor per day, or
+   on a key the reader pasted in. Now the browser builds the same prompts (js/ai/autonomous-core.js, compiled from
+   supabase/functions/neoleo-autonomous/core.ts) and sends each call to ATTAP's agent-ai with the reader's ATTAP
+   sign-in, which runs it on ATTAP's key and charges their ATTAP credits for what it actually cost. */
+var AI_URL = 'https://isvynbauejdsqppzacgx.supabase.co/functions/v1/agent-ai/v1/messages';
+var LS_COST = 'neoleo.autonomous.cost';
+var TYPICAL_CALL_CREDITS = 18;          // a plan or a critique with Claude Opus 5.5, before any have been measured here
+function callCredits(){
+  try { var a = JSON.parse(localStorage.getItem(LS_COST) || '[]'); if (a.length) return a.reduce(function(n, x){ return n + x; }, 0) / a.length; } catch (e){}
+  return TYPICAL_CALL_CREDITS;
+}
+function noteCost(u){
+  if (!u) return;
+  var usd = ((u.input_tokens||0)*4 + (u.cache_creation_input_tokens||0)*5 + (u.cache_read_input_tokens||0)*0.4 + (u.output_tokens||0)*20) / 1e6;
+  try { var a = JSON.parse(localStorage.getItem(LS_COST) || '[]'); a.push(usd * 140); localStorage.setItem(LS_COST, JSON.stringify(a.slice(-8))); } catch (e){}
+}
+function runCredits(rounds){ return Math.max(1, Math.round(callCredits() * (1 + rounds))); }
+async function askAttap(phase, content, signal){
+  var core = window.NeoLeoAutoCore;
+  var token = window.ATTAP && window.ATTAP.token ? await window.ATTAP.token() : null;
+  if (!token) throw serverErr('signed_out', 'Please sign in with your ATTAP account to use Autonomous Mode.');
+  for (var attempt = 0; attempt < 2; attempt++){
+    var extra = attempt ? [{type: 'text', text: 'Reply with the JSON object only.'}] : [];
+    var res;
+    try {
+      res = await fetch(AI_URL, {method: 'POST', signal: signal, headers: {
+        'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'x-attap-agent': 'neoleo',
+        'x-attap-job': 'auto-' + phase, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'server-side-fallback-2026-07-01'
+      }, body: JSON.stringify({
+        model: core.MODEL, max_tokens: 16000, fallbacks: 'default', output_config: {effort: 'medium'},
+        system: [{type: 'text', text: core.SYSTEM_PROMPT, cache_control: {type: 'ephemeral'}}],
+        messages: [{role: 'user', content: content.concat(extra)}]
+      })});
+    } catch (e){
+      if (e && e.name === 'AbortError') throw e;
+      throw serverErr('network', 'Could not reach ATTAP. Check your connection.');
+    }
+    var data = null;
+    try { data = await res.json(); } catch (e){ /* not JSON */ }
+    try { window.ATTAP && window.ATTAP.refreshCredits && window.ATTAP.refreshCredits(); } catch (e){}
+    var msg = data && data.error && data.error.message;
+    if (res.status === 401) throw serverErr('signed_out', msg || 'Your ATTAP sign-in has ended. Sign in again.');
+    if (res.status === 402) throw serverErr('credits', msg || 'You’re out of ATTAP credits. Top up on attap.ai to keep going.');
+    if (res.status === 429 || res.status === 529) throw serverErr('busy', 'Claude is busy right now. Try again in a minute.');
+    if (!res.ok || !data) throw serverErr('model_error', 'Claude returned an error (' + res.status + '). Try again.');
+    noteCost(data.usage);
+    if (data.stop_reason === 'refusal') throw serverErr('refusal', 'Claude declined this goal. Try describing it differently.');
+    var text = (data.content || []).map(function(b){ return b.type === 'text' ? b.text : ''; }).join('');
+    var json = core.parseJsonObject(text);
+    if (json) return json;
+  }
+  throw serverErr('model_error', 'Claude’s reply could not be read. Try again.');
+}
+async function localCall(phase, payload, signal){
+  var core = window.NeoLeoAutoCore;
+  if (!core) throw serverErr('not_configured', 'Autonomous Mode did not load. Reload the page.');
+  if (phase === 'status') return {ok: true, shared: {enabled: true}, maxRounds: core.MAX_ROUNDS, admin: false};
+  if (phase === 'admin') throw serverErr('forbidden', 'There is no admin panel any more: Autonomous Mode is paid for in ATTAP credits.');
+  try {
+    if (phase === 'plan'){
+      var p = core.readPlan(payload);
+      var out = core.shapePlan(await askAttap('plan', [{type: 'text', text: core.planText(p)}], signal));
+      if (!out) throw serverErr('model_error', 'Claude’s first recipe was incomplete. Try again.');
+      return Object.assign({ok: true, run: null}, out);
+    }
+    if (phase === 'critique'){
+      var c = core.readCritique(payload);
+      var outc = core.shapeCritique(await askAttap('critique', [
+        {type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: c.image}},
+        {type: 'text', text: core.critiqueText(c)}
+      ], signal), c.round >= c.rounds);
+      if (!outc) throw serverErr('model_error', 'Claude’s critique was incomplete. Try again.');
+      return Object.assign({ok: true}, outc);
+    }
+  } catch (e){
+    if (e instanceof core.BadRequest) throw serverErr('bad_request', e.message);
+    throw e;
+  }
+  throw serverErr('bad_request', 'Unknown phase.');
 }
 function abortErr(){ var e = new Error('Stopped.'); e.name = 'AbortError'; return e; }
 /* Settles as soon as Stop is pressed, whether or not the request itself can be cancelled. */
@@ -332,6 +410,7 @@ async function call(phase, body, signal, extraHeaders){
     if (!r || r.ok === false) throw serverErr((r && r.error) || 'server_error', (r && r.message) || 'The server did not answer.');
     return r;
   }
+  return withAbort(localCall(phase, payload, signal), signal);
   var cfg = window.NEOLEO_AUTONOMOUS || {};
   if (!cfg.url) throw serverErr('not_configured', 'Autonomous Mode is not connected to its server yet.');
   var headers = {'Content-Type': 'application/json'};
@@ -489,17 +568,7 @@ function buildSetup(){
         ]),
         el('div', {class: 'au-note', text: 'More rounds let it look at its work and improve it more times. Each round takes about half a minute to a minute.'}),
         el('div', {class: 'au-keybox'}, [
-          el('div', {class: 'au-keystate', id: 'au-keystate', text: 'Checking the server…'}),
-          el('details', {id: 'au-keydetails', style: 'margin-top:8px'}, [
-            el('summary', {style: 'cursor:pointer;font-size:13px', text: 'Use my own Anthropic API key'}),
-            el('label', {class: 'au-lbl', for: 'au-key', text: 'Anthropic API key'}),
-            el('input', {class: 'au-in', id: 'au-key', type: 'password', autocomplete: 'off', spellcheck: 'false', placeholder: 'sk-ant-…', value: savedKey}),
-            el('label', {class: 'au-check'}, [
-              el('input', {type: 'checkbox', id: 'au-remember'}),
-              'Remember it on this device'
-            ]),
-            el('div', {class: 'au-note', text: 'Your key goes to NeoLeo’s server only to make your requests to Claude, and is never stored there. Runs on your own key are billed to your Anthropic account and are not limited by NeoLeo.'})
-          ])
+          el('div', {class: 'au-keystate', id: 'au-keystate', text: ''})
         ]),
         el('div', {class: 'au-btns'}, [
           el('button', {class: 'au-btn primary', id: 'au-start', text: 'Start Autonomous Mode', onclick: start}),
@@ -511,13 +580,13 @@ function buildSetup(){
     ])
   ]);
   document.body.appendChild(setup);
-  $('au-remember').checked = remember;
-  if (savedKey) $('au-keydetails').open = true;
+  // A key saved by an older version is no longer used: forget it.
+  try { localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_REMEMBER); } catch (e){}
+  $('au-rounds').addEventListener('change', showPrice);
   EXAMPLE_GOALS.forEach(function(g){
     $('au-chips').appendChild(el('button', {class: 'au-chip', type: 'button', text: g, onclick: function(){ $('au-goal').value = g; $('au-goal').focus(); updateStart(); }}));
   });
   setRounds(5);
-  $('au-key').addEventListener('input', updateStart);
   $('au-goal').addEventListener('input', updateStart);
   $('au-goal').addEventListener('keydown', function(e){ if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) start(); });
   return setup;
@@ -530,9 +599,16 @@ function setRounds(max){
 }
 function setMsg(id, text, cls){ var m = $(id); if (m){ m.textContent = text || ''; m.className = 'au-msg' + (cls ? ' ' + cls : ''); } }
 
-function sharedUsable(){
-  var s = S.status && S.status.shared;
-  return !!(s && s.enabled && s.visitorLeft > 0 && s.globalLeft > 0);
+function sharedUsable(){ return true; }
+/* The price, said before Start: one plan plus one critique a round, each priced from this device's last runs. */
+function showPrice(){
+  var ks = $('au-keystate');
+  if (!ks) return;
+  var r = +($('au-rounds').value || 3), n = runCredits(r);
+  ks.innerHTML = '';
+  ks.appendChild(document.createTextNode('Paid in your ATTAP credits with Claude Opus 5.5: '));
+  ks.appendChild(el('b', {text: 'about ' + n + ' credits for ' + r + (r === 1 ? ' round' : ' rounds')}));
+  ks.appendChild(document.createTextNode(' (1 credit = 1¢). You’re charged what each step actually uses; stopping early costs less.'));
 }
 function updateStart(){
   var b = $('au-start');
@@ -547,24 +623,10 @@ async function refreshStatus(){
     updateStart();
     return;
   }
-  ks.textContent = 'Checking the server…';
   try {
     S.status = await call('status', {});
-    var s = S.status.shared || {};
     if (S.status.maxRounds) setRounds(Math.max(1, Math.min(5, S.status.maxRounds)));
-    ks.innerHTML = '';
-    if (s.enabled && s.visitorLeft > 0 && s.globalLeft > 0){
-      ks.appendChild(document.createTextNode('Runs use NeoLeo’s shared key: '));
-      ks.appendChild(el('b', {text: s.visitorLeft + ' of ' + s.perVisitorDaily + ' free runs left today'}));
-      ks.appendChild(document.createTextNode('. You can also use your own key.'));
-    } else {
-      var why = !s.enabled ? 'NeoLeo’s shared key is switched off right now.'
-        : s.visitorLeft <= 0 ? 'You’ve used today’s free runs.'
-        : 'Today’s free runs have all been used.';
-      ks.appendChild(el('b', {text: why}));
-      ks.appendChild(document.createTextNode(' Add your own Anthropic API key below to use Autonomous Mode.'));
-      $('au-keydetails').open = true;
-    }
+    showPrice();
   } catch (e){
     S.status = null;
     ks.textContent = e.message;
@@ -703,8 +765,6 @@ function start(){
   if (S.running) return;
   var goal = $('au-goal').value.trim();
   if (!goal){ setMsg('au-setup-msg', 'Write a goal first.', 'err'); return; }
-  if ($('au-remember').checked && ownKey()){ localStorage.setItem(LS_REMEMBER, '1'); localStorage.setItem(LS_KEY, ownKey()); }
-  else { localStorage.removeItem(LS_REMEMBER); localStorage.removeItem(LS_KEY); }
   var job = {goal: goal, instructions: $('au-instr').value.trim(), shape: $('au-shape').value, rounds: +$('au-rounds').value || 3};
   closeSetup();
   run(job);
