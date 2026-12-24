@@ -31,6 +31,19 @@
 <link rel="stylesheet" href="css/help.css">
 <link rel="stylesheet" href="css/showcase.css">
 <link rel="stylesheet" href="css/touch.css">
+<style>
+  /* The small menu, in the free space between About and the panel arrow. It takes up no room, so nothing moves;
+     About and the arrow stay on top where it comes close to them. */
+  #siteMenu{position:relative;flex:none;width:0;height:36px;margin-left:-8px;align-self:center;}
+  #siteMenuBtn{position:absolute;left:6px;top:0;width:36px;height:36px;display:grid;place-items:center;padding:0;background:none;border:1px solid transparent;border-radius:2px;color:#97c3b0;cursor:pointer;}
+  #siteMenuBtn:hover{color:#fff;border-color:#97c3b0;}
+  #siteMenu :focus-visible{outline:2px solid #E8F50A;outline-offset:1px;}
+  #siteMenuList{position:absolute;left:-190px;top:46px;width:226px;z-index:60;padding:5px;background:#0d0d0d;border:1px solid #97c3b0;border-radius:2px;box-shadow:0 10px 30px #000;}
+  #siteMenuList[hidden]{display:none;}
+  #siteMenuList>*{display:flex;align-items:center;width:100%;min-height:44px;padding:6px 12px;background:none;border:0;color:#fff;font-family:inherit;font-size:13px;letter-spacing:.06em;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box;}
+  #siteMenuList>*:hover{background:rgba(151,195,176,.16);}
+  @media (max-width:560px),(pointer:coarse){#siteMenuBtn{left:-5px;top:-4px;width:44px;height:44px;}#about-btn{position:relative;z-index:1;}}
+</style>
 </head>
 <body>
 
@@ -459,6 +472,17 @@
         <button id="showcase-btn" title="Open Feature Showcase" style="background:none;border:1px solid #E8F50A;color:#E8F50A;font-family:inherit;font-size:12px;padding:3px 12px;cursor:pointer;letter-spacing:.1em;border-radius:2px;text-transform:uppercase;font-weight:600;">★ SHOWCASE</button>
         <button id="help-btn" title="Open NeoLeo Help Guide" style="background:none;border:1px solid #97c3b0;color:#97c3b0;font-family:inherit;font-size:12px;padding:3px 12px;cursor:pointer;letter-spacing:.1em;border-radius:2px;text-transform:uppercase;font-weight:600;">? HELP</button>
         <button id="about-btn" title="About NeoLeo" style="background:none;border:1px solid #28E0D1;color:#28E0D1;font-family:inherit;font-size:12px;padding:3px 12px;cursor:pointer;letter-spacing:.1em;border-radius:2px;text-transform:uppercase;font-weight:600;">i ABOUT</button>
+        <div id="siteMenu">
+          <button id="siteMenuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteMenuList">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div id="siteMenuList" hidden>
+            <button type="button" data-press="showcase-btn">Showcase</button>
+            <button type="button" data-press="help-btn">Help</button>
+            <button type="button" data-press="about-btn">About</button>
+            <a href="video.html" target="_blank" rel="noopener">Watch the walkthrough</a>
+          </div>
+        </div>
       </div>
     </div>
     <div>
@@ -1583,6 +1607,23 @@
   #gallery-add-btn:hover{background:#a06dd8 !important;}
   #gallery-btn:hover{background:#6e40a0 !important;}
 </style>
+
+<script>
+  /* The small menu. Showcase, Help and About press the panel's own buttons. */
+  (function(){
+    var box=document.getElementById('siteMenu'),btn=document.getElementById('siteMenuBtn'),list=document.getElementById('siteMenuList');
+    function open(on){list.hidden=!on;btn.setAttribute('aria-expanded',String(on));}
+    btn.addEventListener('click',function(){open(list.hidden);});
+    list.addEventListener('click',function(e){
+      var b=e.target.closest('a, button');
+      if(!b)return;
+      open(false);
+      if(b.dataset.press)document.getElementById(b.dataset.press).click();
+    });
+    document.addEventListener('pointerdown',function(e){if(!list.hidden&&!box.contains(e.target))open(false);},true);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!list.hidden){open(false);btn.focus();}},true);
+  })();
+</script>
 
 <script src="js/main.js?v=17"></script>
 </body>

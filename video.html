@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watch the walkthrough · NeoLeo</title>
+<meta name="description" content="See what NeoLeo can do in about a minute and a half.">
+<!-- No ATTAP sign-in here: anyone may watch. The words are in the sound, and as captions in walkthrough.vtt. -->
+<meta property="og:title" content="NeoLeo: watch the walkthrough">
+<meta property="og:description" content="See what it can do in about a minute and a half.">
+<meta property="og:type" content="video.other">
+<meta property="og:url" content="https://neoleo.ai/video.html">
+<meta property="og:image" content="https://neoleo.ai/video/poster-wide.jpg?v=20261224-a">
+<meta property="og:video" content="https://neoleo.ai/video/walkthrough-wide.mp4?v=20261224-a">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1015">
+<link rel="icon" href="apple-touch-icon.png">
+<style>
+  :root { --a: #28e0d1; --ink: #04211f; color-scheme: dark; }
+  * { box-sizing: border-box; } html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; background: radial-gradient(60% 70% at 72% 30%, #13222a 0%, #0b1015 55%, #080a0f 100%) #0b1015; color: #f3f6f6; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1120px; margin: 0 auto; padding: 14px 0; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; font-weight: 750; font-size: 19px; text-decoration: none; } .brand img { width: 36px; height: 36px; border-radius: 9px; object-fit: contain; }
+  main { max-width: 1120px; margin: 0 auto; } h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.12; letter-spacing: -.02em; margin: 10px 0 6px; text-wrap: balance; } .lead { color: #b9c9cc; margin: 0 0 18px; }
+  video { display: block; margin: 0 auto; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 270px); max-height: calc(100dvh - 270px); min-height: 200px; background: #000; border-radius: 16px; box-shadow: 0 24px 70px #000a; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; } .seg { display: flex; border: 1px solid #3b4a52; border-radius: 12px; overflow: hidden; }
+  button, .go { font: inherit; font-weight: 650; min-height: 44px; padding: 8px 18px; cursor: pointer; } button { border: 0; background: transparent; color: #dfe8ea; } button[aria-pressed=true] { background: #26343c; color: #fff; } .go { display: inline-flex; align-items: center; background: var(--a); color: var(--ink); border-radius: 12px; text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--a); outline-offset: 3px; } .seg button:focus-visible { outline-offset: -3px; } [hidden] { display: none !important; }
+  @media (max-width: 600px) { video { max-height: calc(100vh - 290px); max-height: calc(100dvh - 290px); } }
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><img src="apple-touch-icon.png" alt="" width="36" height="36"><span>NeoLeo</span></a></header>
+<main>
+<h1>See what NeoLeo can do</h1>
+<p class="lead">New art forms for a new age, in about a minute and a half. Turn your sound on.</p>
+<video id="film" controls playsinline preload="metadata" width="1920" height="1080" poster="video/poster-wide.jpg?v=20261224-a" src="video/walkthrough-wide.mp4?v=20261224-a" aria-label="NeoLeo walkthrough">
+  <track kind="captions" srclang="en" label="English" src="video/walkthrough.vtt?v=20261224-a">
+</video>
+<div class="row"><div class="seg" role="group" aria-label="Shape of the video" id="shape" hidden><button type="button" data-v="wide">Wide</button><button type="button" data-v="tall">Tall, for phones</button></div><a class="go" href="./">Open NeoLeo</a></div>
+</main>
+<script src="video.js?v=20261224-a"></script>
+</body>
+</html>
